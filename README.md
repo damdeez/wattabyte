@@ -3,7 +3,14 @@
 A menu bar app for macOS 27 that shows how much power your MacBook is getting or using.
 
 - **Right-click** the menu bar item to switch between battery level and watts.
-- **Left-click** it for live details: the last 5 minutes, power flow, apps using significant energy, battery health and charger information.
+- **Left-click** it for live details: the last 5 minutes, power flow, apps using significant energy, battery health and charger information, including its port and cable.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Screenshots/dropdown-dark.png">
+  <img src="Screenshots/dropdown-light.png" width="712" alt="The Wattz dropdown, shown while charging and on battery">
+</picture>
+
+The screenshots show sample data.
 
 ## Install
 
@@ -22,7 +29,7 @@ The app is signed with an Apple Development certificate, so macOS recognizes it 
 
 ## Where the numbers come from
 
-Charge level, time remaining and charger details come from IOKit's public power source API. Battery health and cycle count come from the I/O Registry.
+Charge level, time remaining and charger details come from IOKit's public power source API. Battery health, cycle count, and the charger's port, profiles and cable come from the I/O Registry; the port entries are undocumented, so missing values are hidden.
 
 App energy comes from the counters macOS keeps per process, averaged over the last minute. Helper processes count towards the app responsible for them. An app is listed from 1 W. System services can't be read without admin rights, so they're left out.
 
