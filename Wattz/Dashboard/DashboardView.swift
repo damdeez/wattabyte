@@ -19,7 +19,7 @@ struct DashboardView: View {
                 BatterySection(battery: battery)
             }
             if let charger = snapshot.charger {
-                ChargerSection(charger: charger, isCharging: snapshot.battery?.state == .charging)
+                ChargerSection(charger: charger, snapshot: snapshot)
             }
             Divider()
             FooterView(displayMode: $preferences.displayMode)

@@ -28,16 +28,23 @@ public struct StatusItemContent: Equatable, Sendable {
             title = snapshot.battery?.level.formatted(.percent) ?? "–"
             accessibilityLabel = "Battery \(title)"
         case .power:
-            title = snapshot.headlineWatts?.formattedAsWatts() ?? "–"
+            let watts = snapshot.headlineWatts?.formattedAsWatts() ?? "–"
+            title = Self.reservingTwoDigits(watts, for: snapshot.headlineWatts)
             switch snapshot.source {
             case .charger:
                 symbolName = "bolt.fill"
-                accessibilityLabel = "Receiving \(title) from charger"
+                accessibilityLabel = "Receiving \(watts) from charger"
             case .battery:
                 symbolName = "bolt"
-                accessibilityLabel = "Using \(title) from battery"
+                accessibilityLabel = "Using \(watts) from battery"
             }
         }
+    }
+
+    /// Fills the place of a missing tens digit, so the menu bar doesn't shift between 9 and 10 W.
+    private static func reservingTwoDigits(_ text: String, for watts: Double?) -> String {
+        let figureSpace = "\u{2007}"
+        return (watts ?? 0).rounded() < 10 ? figureSpace + text : text
     }
 }
 

@@ -1,5 +1,4 @@
 import Foundation
-import IOKit
 import IOKit.ps
 
 /// Something that can take a reading of the Mac's power.
@@ -16,6 +15,8 @@ public protocol PowerReading {
 public final class SystemPowerReader: PowerReading {
     private enum Sensor {
         static let inputPower: FourCharacterCode = "PDTR"
+        static let inputVoltage: FourCharacterCode = "VD0R"
+        static let inputCurrent: FourCharacterCode = "ID0R"
         static let systemPower: FourCharacterCode = "PSTR"
         static let batteryVoltage: FourCharacterCode = "B0AV"
         static let batteryCurrent: FourCharacterCode = "B0AC"
@@ -27,7 +28,7 @@ public final class SystemPowerReader: PowerReading {
     public init() {}
 
     public func read() -> PowerSnapshot {
-        let registry = batteryRegistryProperties()
+        let registry = IORegistry.properties(ofClass: "AppleSmartBattery").first ?? [:]
         let telemetry = registry["PowerTelemetryData"] as? PowerProperties ?? [:]
 
         let powerSources = IOPSCopyPowerSourcesInfo().takeRetainedValue()
@@ -39,8 +40,9 @@ public final class SystemPowerReader: PowerReading {
         battery?.watts = batteryWatts()
         battery?.temperature = smc?.number(for: Sensor.batteryTemperature)
 
-        let charger = (IOPSCopyExternalPowerAdapterDetails()?.takeRetainedValue() as? PowerProperties)
+        var charger = (IOPSCopyExternalPowerAdapterDetails()?.takeRetainedValue() as? PowerProperties)
             .map(Charger.init(details:))
+        charger?.addDetails(from: PortRegistry.current())
 
         let inputWatts = charger == nil ? nil : watts(from: Sensor.inputPower, or: telemetry["SystemPowerIn"])
         let measuredSystemWatts = watts(from: Sensor.systemPower, or: telemetry["SystemLoad"])
@@ -49,6 +51,7 @@ public final class SystemPowerReader: PowerReading {
             date: .now,
             source: source,
             inputWatts: inputWatts,
+            inputLevel: charger == nil ? nil : inputLevel(),
             systemWatts: Self.systemWatts(
                 source: source,
                 input: inputWatts,
@@ -85,6 +88,16 @@ public final class SystemPowerReader: PowerReading {
         return (milliwatts as? Int).map { Double($0) / 1000 }
     }
 
+    private func inputLevel() -> ElectricalLevel? {
+        guard
+            let volts = smc?.number(for: Sensor.inputVoltage),
+            let amps = smc?.number(for: Sensor.inputCurrent)
+        else {
+            return nil
+        }
+        return ElectricalLevel(volts: volts, amps: amps)
+    }
+
     private func batteryWatts() -> Double? {
         guard
             let millivolts = smc?.number(for: Sensor.batteryVoltage),
@@ -101,21 +114,5 @@ public final class SystemPowerReader: PowerReading {
             .compactMap { IOPSGetPowerSourceDescription(powerSources, $0)?.takeUnretainedValue() as? PowerProperties }
             .first { $0[kIOPSTypeKey] as? String == kIOPSInternalBatteryType }
             .flatMap(Battery.init(description:))
-    }
-
-    private func batteryRegistryProperties() -> PowerProperties {
-        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
-        guard service != IO_OBJECT_NULL else {
-            return [:]
-        }
-        defer {
-            IOObjectRelease(service)
-        }
-
-        var properties: Unmanaged<CFMutableDictionary>?
-        guard IORegistryEntryCreateCFProperties(service, &properties, kCFAllocatorDefault, 0) == kIOReturnSuccess else {
-            return [:]
-        }
-        return properties?.takeRetainedValue() as? PowerProperties ?? [:]
     }
 }

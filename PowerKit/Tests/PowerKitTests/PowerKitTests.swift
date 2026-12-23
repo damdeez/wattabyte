@@ -88,7 +88,7 @@ struct ParsingTests {
             "FamilyCode": NSNumber(value: UInt64(18_446_744_073_172_697_098)),
             "Name": " "
         ])
-        #expect(charger == Charger(ratedWatts: 94, volts: 20, amps: 4.7, id: 0, family: 0xE000_400A))
+        #expect(charger == Charger(ratedWatts: 94, ratedLevel: ElectricalLevel(volts: 20, amps: 4.7), id: 0, family: 0xE000_400A))
     }
 }
 
@@ -182,8 +182,16 @@ struct StatusItemContentTests {
         #expect(charging.symbolName == "bolt.fill")
 
         let draining = StatusItemContent(snapshot: unplugged, mode: .power)
-        #expect(draining.title == 9.0.formattedAsWatts())
+        #expect(draining.title == "\u{2007}" + 9.0.formattedAsWatts())
         #expect(draining.symbolName == "bolt")
+    }
+
+    @Test("One and two digits take the same number of characters", arguments: [0.0, 9.2, 9.6, 27.4])
+    func reservesTwoDigits(watts: Double) {
+        let snapshot = PowerSnapshot(date: .now, source: .battery, systemWatts: watts)
+        let content = StatusItemContent(snapshot: snapshot, mode: .power)
+        #expect(content.title.count == 27.0.formattedAsWatts().count)
+        #expect(!content.accessibilityLabel.contains("\u{2007}"))
     }
 
     @Test func modesAlternate() {

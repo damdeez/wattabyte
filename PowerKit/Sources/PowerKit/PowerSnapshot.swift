@@ -12,6 +12,8 @@ public struct PowerSnapshot: Equatable, Sendable {
     public var source: PowerSource
     /// The power arriving from the charger, in watts.
     public var inputWatts: Double?
+    /// The voltage and current behind `inputWatts`.
+    public var inputLevel: ElectricalLevel?
     /// The power the Mac itself is using, in watts.
     public var systemWatts: Double?
     public var battery: Battery?
@@ -21,6 +23,7 @@ public struct PowerSnapshot: Equatable, Sendable {
         date: Date,
         source: PowerSource,
         inputWatts: Double? = nil,
+        inputLevel: ElectricalLevel? = nil,
         systemWatts: Double? = nil,
         battery: Battery? = nil,
         charger: Charger? = nil
@@ -28,9 +31,18 @@ public struct PowerSnapshot: Equatable, Sendable {
         self.date = date
         self.source = source
         self.inputWatts = inputWatts
+        self.inputLevel = inputLevel
         self.systemWatts = systemWatts
         self.battery = battery
         self.charger = charger
+    }
+
+    /// The share of the charger's maximum power in use, from 0 to 1.
+    public var chargerUse: Double? {
+        guard let inputWatts, let ratedWatts = charger?.ratedWatts, ratedWatts > 0 else {
+            return nil
+        }
+        return max(0, inputWatts) / Double(ratedWatts)
     }
 
     /// The reading to lead with: what the charger delivers, or what the Mac draws on battery.
@@ -82,52 +94,5 @@ public struct Battery: Equatable, Sendable {
         self.health = health
         self.cycleCount = cycleCount
         self.temperature = temperature
-    }
-}
-
-/// The connected charger, described with the fields System Information shows.
-///
-/// Chargers differ in what they report, so any field can be missing.
-public struct Charger: Equatable, Sendable {
-    /// The maximum power the charger negotiated, in watts.
-    public var ratedWatts: Int?
-    public var volts: Double?
-    public var amps: Double?
-    public var name: String?
-    public var manufacturer: String?
-    public var model: String?
-    public var serialNumber: String?
-    public var hardwareVersion: String?
-    public var firmwareVersion: String?
-    public var id: Int?
-    public var family: UInt32?
-    public var isWireless: Bool
-
-    public init(
-        ratedWatts: Int? = nil,
-        volts: Double? = nil,
-        amps: Double? = nil,
-        name: String? = nil,
-        manufacturer: String? = nil,
-        model: String? = nil,
-        serialNumber: String? = nil,
-        hardwareVersion: String? = nil,
-        firmwareVersion: String? = nil,
-        id: Int? = nil,
-        family: UInt32? = nil,
-        isWireless: Bool = false
-    ) {
-        self.ratedWatts = ratedWatts
-        self.volts = volts
-        self.amps = amps
-        self.name = name
-        self.manufacturer = manufacturer
-        self.model = model
-        self.serialNumber = serialNumber
-        self.hardwareVersion = hardwareVersion
-        self.firmwareVersion = firmwareVersion
-        self.id = id
-        self.family = family
-        self.isWireless = isWireless
     }
 }

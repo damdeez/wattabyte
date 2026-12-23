@@ -69,14 +69,12 @@ extension Charger {
             return trimmed.isEmpty ? nil : trimmed
         }
 
-        func thousandths(_ key: String) -> Double? {
-            (details[key] as? Int).map { Double($0) / 1000 }
-        }
-
         self.init(
             ratedWatts: details[kIOPSPowerAdapterWattsKey] as? Int,
-            volts: thousandths("AdapterVoltage"),
-            amps: thousandths(kIOPSPowerAdapterCurrentKey),
+            ratedLevel: ElectricalLevel(
+                millivolts: details["AdapterVoltage"],
+                milliamps: details[kIOPSPowerAdapterCurrentKey]
+            ),
             name: text("Name"),
             manufacturer: text("Manufacturer"),
             model: text("Model"),
@@ -87,5 +85,14 @@ extension Charger {
             family: (details[kIOPSPowerAdapterFamilyKey] as? NSNumber)?.uint32Value,
             isWireless: details["IsWireless"] as? Bool ?? false
         )
+    }
+}
+
+extension ElectricalLevel {
+    init?(millivolts: Any?, milliamps: Any?) {
+        guard let millivolts = millivolts as? Int, let milliamps = milliamps as? Int else {
+            return nil
+        }
+        self.init(volts: Double(millivolts) / 1000, amps: Double(milliamps) / 1000)
     }
 }
