@@ -2,6 +2,11 @@
 
 A menu bar app for macOS 27 that shows how much power your MacBook is getting or using.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Screenshots/menu-bar-dark.png">
+  <img src="Screenshots/menu-bar-light.png" width="712" alt="Wattz in the menu bar: watts from the charger, watts used on battery, and battery level">
+</picture>
+
 - **Right-click** the menu bar item to switch between battery level and watts.
 - **Left-click** it for live details: the last 5 minutes, power flow, apps using significant energy, battery health and charger information, including its port and cable.
 
@@ -10,7 +15,7 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
   <img src="Screenshots/dropdown-light.png" width="712" alt="The Wattz dropdown, shown while charging and on battery">
 </picture>
 
-The screenshots show sample data.
+The images are rendered from sample data.
 
 ## Install
 
