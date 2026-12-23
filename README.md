@@ -1,4 +1,4 @@
-# Wattz
+# Wattz ⚡️
 
 A menu bar app for macOS 27 that shows how much power your MacBook is getting or using.
 
