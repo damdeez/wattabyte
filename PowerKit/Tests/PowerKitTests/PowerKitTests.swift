@@ -175,15 +175,15 @@ struct StatusItemContentTests {
         #expect(content.symbolName == "battery.75percent")
     }
 
-    @Test("Power mode shows charger watts when plugged in, usage as negative when not")
+    @Test("Power mode fills the bolt when plugged in and outlines it on battery")
     func powerMode() {
         let charging = StatusItemContent(snapshot: plugged, mode: .power)
         #expect(charging.title == 27.0.formattedAsWatts())
         #expect(charging.symbolName == "bolt.fill")
 
         let draining = StatusItemContent(snapshot: unplugged, mode: .power)
-        #expect(draining.title == (-9.0).formattedAsWatts())
-        #expect(draining.symbolName == "battery.75percent")
+        #expect(draining.title == 9.0.formattedAsWatts())
+        #expect(draining.symbolName == "bolt")
     }
 
     @Test func modesAlternate() {

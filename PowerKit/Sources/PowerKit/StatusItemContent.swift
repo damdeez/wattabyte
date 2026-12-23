@@ -28,16 +28,14 @@ public struct StatusItemContent: Equatable, Sendable {
             title = snapshot.battery?.level.formatted(.percent) ?? "–"
             accessibilityLabel = "Battery \(title)"
         case .power:
-            let watts = snapshot.headlineWatts
+            title = snapshot.headlineWatts?.formattedAsWatts() ?? "–"
             switch snapshot.source {
             case .charger:
                 symbolName = "bolt.fill"
-                title = watts?.formattedAsWatts() ?? "–"
                 accessibilityLabel = "Receiving \(title) from charger"
             case .battery:
-                symbolName = snapshot.battery?.symbolName ?? "battery.0percent"
-                title = watts.map { (-$0).formattedAsWatts() } ?? "–"
-                accessibilityLabel = "Using \(watts?.formattedAsWatts() ?? "–") from battery"
+                symbolName = "bolt"
+                accessibilityLabel = "Using \(title) from battery"
             }
         }
     }

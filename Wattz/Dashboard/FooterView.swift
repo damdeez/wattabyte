@@ -7,6 +7,7 @@ struct FooterView: View {
     @Binding var displayMode: DisplayMode
 
     @State private var opensAtLogin = LoginItem.isEnabled
+    @State private var loginItemFailed = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -27,8 +28,7 @@ struct FooterView: View {
                     .toggleStyle(.checkbox)
                     .onChange(of: opensAtLogin) { _, isOn in
                         if isOn != LoginItem.isEnabled {
-                            LoginItem.setEnabled(isOn)
-                            opensAtLogin = LoginItem.isEnabled
+                            changeLoginItem(to: isOn)
                         }
                     }
                 Spacer()
@@ -37,6 +37,24 @@ struct FooterView: View {
                 }
                 .keyboardShortcut("q")
             }
+
+            if loginItemFailed {
+                Text("macOS didn't allow this change. You can add Wattz yourself in System Settings > General > Login Items.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
+    }
+
+    private func changeLoginItem(to isEnabled: Bool) {
+        do {
+            try LoginItem.setEnabled(isEnabled)
+            loginItemFailed = false
+        } catch {
+            loginItemFailed = true
+        }
+        opensAtLogin = LoginItem.isEnabled
     }
 }

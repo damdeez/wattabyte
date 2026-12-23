@@ -13,6 +13,8 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
 
 Builds the app, puts it in `/Applications` and opens it from there.
 
+The app is signed with an Apple Development certificate, so macOS recognizes it as the same app after every update. "Open at login" depends on that. To build it with another account, change the team under Signing & Capabilities in Xcode.
+
 ## Structure
 
 - `PowerKit/`: a Swift package that reads and models power data. No UI. Test it with `swift test`.

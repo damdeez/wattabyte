@@ -7,7 +7,7 @@ enum LoginItem {
         SMAppService.mainApp.status == .enabled
     }
 
-    static func setEnabled(_ isEnabled: Bool) {
+    static func setEnabled(_ isEnabled: Bool) throws {
         do {
             if isEnabled {
                 try SMAppService.mainApp.register()
@@ -16,6 +16,7 @@ enum LoginItem {
             }
         } catch {
             Logger(category: "LoginItem").error("Couldn't change the login item: \(error)")
+            throw error
         }
 
         if SMAppService.mainApp.status == .requiresApproval {
