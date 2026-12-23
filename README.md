@@ -1,0 +1,27 @@
+# Wattz
+
+A menu bar app for macOS 27 that shows how much power your MacBook is getting or using.
+
+- **Right-click** the menu bar item to switch between battery level and watts.
+- **Left-click** it for live details: the last 5 minutes, power flow, apps using significant energy, battery health and charger information.
+
+## Install
+
+```sh
+./Scripts/install.sh
+```
+
+Builds the app, puts it in `/Applications` and opens it from there.
+
+## Structure
+
+- `PowerKit/`: a Swift package that reads and models power data. No UI. Test it with `swift test`.
+- `Wattz/`: the app. AppKit for the menu bar item, SwiftUI for the dropdown.
+
+## Where the numbers come from
+
+Charge level, time remaining and charger details come from IOKit's public power source API. Battery health and cycle count come from the I/O Registry.
+
+App energy comes from the counters macOS keeps per process, averaged over the last minute. Helper processes count towards the app responsible for them. An app is listed from 1 W. System services can't be read without admin rights, so they're left out.
+
+Live watts come from the System Management Controller (SMC), because the public data only refreshes about once a minute. Apple doesn't document the SMC interface, so the app can't be sandboxed or sold on the Mac App Store, and it falls back to the slower data when a sensor is missing.
