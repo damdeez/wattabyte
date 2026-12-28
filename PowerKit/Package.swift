@@ -11,6 +11,6 @@ let package = Package(
     targets: [
         .target(name: "CPowerKit"),
         .target(name: "PowerKit", dependencies: ["CPowerKit"]),
-        .testTarget(name: "PowerKitTests", dependencies: ["PowerKit"])
+        .testTarget(name: "PowerKitTests", dependencies: ["PowerKit"]),
     ]
 )

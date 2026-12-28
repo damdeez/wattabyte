@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import PowerKit
 
 /// The values come from a MacBook Pro charging from a Studio Display.
@@ -12,34 +13,39 @@ struct PortRegistryTests {
     }
 
     private func supply(on port: ChargerPort, _ levels: [(millivolts: Int, milliamps: Int)]) -> PowerProperties {
-        onPort(port, [
-            "PowerSourceName": "USB-PD",
-            "PowerSourceOptions": NSSet(array: levels.map {
-                ["Voltage (mV)": $0.millivolts, "Max Current (mA)": $0.milliamps]
-            })
-        ])
+        onPort(
+            port,
+            [
+                "PowerSourceName": "USB-PD",
+                "PowerSourceOptions": NSSet(
+                    array: levels.map {
+                        ["Voltage (mV)": $0.millivolts, "Max Current (mA)": $0.milliamps]
+                    }),
+            ])
     }
 
     private var studioDisplay: PortRegistry {
         PortRegistry(
             powerSources: [
                 supply(on: usbC, [(15000, 3000), (20000, 4700), (5000, 3000), (9000, 3000)]),
-                onPort(usbC, ["PowerSourceName": "Brick ID"])
+                onPort(usbC, ["PowerSourceName": "Brick ID"]),
             ],
             devices: [onPort(usbC, ["Vendor ID": 0x05AC, "Product ID": 0x7902])],
             cables: [cable([0x44, 0x26, 0x0A, 0x11])],
             thunderboltDevices: [
                 ["Device Vendor ID": 0, "Device Model ID": 0, "Device Model Name": "iOS"],
-                ["Device Vendor ID": 0x05AC, "Device Model ID": 0x7902, "Device Model Name": "Studio Display "]
+                ["Device Vendor ID": 0x05AC, "Device Model ID": 0x7902, "Device Model Name": "Studio Display "],
             ]
         )
     }
 
     private func cable(_ description: [UInt8], vendorID: Int = 0x05AC) -> PowerProperties {
-        onPort(usbC, [
-            "Vendor ID": vendorID,
-            "Metadata": ["VDOs": [Data(count: 4), Data(count: 4), Data(count: 4), Data(description)]]
-        ])
+        onPort(
+            usbC,
+            [
+                "Vendor ID": vendorID,
+                "Metadata": ["VDOs": [Data(count: 4), Data(count: 4), Data(count: 4), Data(description)]],
+            ])
     }
 
     private let genericCharger = Charger(ratedWatts: 94, ratedLevel: ElectricalLevel(volts: 20, amps: 4.7))
@@ -99,11 +105,13 @@ struct PortRegistryTests {
         #expect(charger == genericCharger)
     }
 
-    @Test("Decodes cable ratings", arguments: [
-        (UInt8(0b0010_0000), UInt8(0), 60, 0.48),
-        (UInt8(0b0100_0011), UInt8(0), 100, 40),
-        (UInt8(0b0100_0010), UInt8(0b10), 240, 20)
-    ])
+    @Test(
+        "Decodes cable ratings",
+        arguments: [
+            (UInt8(0b0010_0000), UInt8(0), 60, 0.48),
+            (UInt8(0b0100_0011), UInt8(0), 100, 40),
+            (UInt8(0b0100_0010), UInt8(0b10), 240, 20),
+        ])
     func cableRatings(low: UInt8, high: UInt8, watts: Int, speed: Double) {
         let decoded = Cable(properties: cable([low, 0, high, 0], vendorID: 0xFFFF))
         #expect(decoded == Cable(maximumWatts: watts, gigabitsPerSecond: speed))

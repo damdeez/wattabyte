@@ -39,11 +39,13 @@ struct FooterView: View {
             }
 
             if loginItemFailed {
-                Text("macOS didn't allow this change. You can add Wattz yourself in System Settings > General > Login Items.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(
+                    "macOS didn't allow this change. You can add Wattz yourself in System Settings > General > Login Items."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

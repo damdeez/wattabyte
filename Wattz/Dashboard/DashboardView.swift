@@ -30,11 +30,11 @@ struct DashboardView: View {
 }
 
 #if DEBUG
-#Preview("Charging") {
-    DashboardView(monitor: .preview(.charging), appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences())
-}
+    #Preview("Charging") {
+        DashboardView(monitor: .preview(.charging), appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences())
+    }
 
-#Preview("On battery") {
-    DashboardView(monitor: .preview(.onBattery), appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences())
-}
+    #Preview("On battery") {
+        DashboardView(monitor: .preview(.onBattery), appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences())
+    }
 #endif

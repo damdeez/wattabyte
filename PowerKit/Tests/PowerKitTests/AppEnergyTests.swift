@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import PowerKit
 
 @Suite("App energy")
@@ -15,18 +16,23 @@ struct AppEnergyTrackerTests {
     @Test("Adds up an app's processes and sorts by power")
     func groupsProcesses() {
         var tracker = AppEnergyTracker()
-        tracker.record([
-            process(1, of: browser, joules: 100), process(10, of: browser, joules: 50), process(2, of: music, joules: 0)
-        ], at: start)
+        tracker.record(
+            [
+                process(1, of: browser, joules: 100), process(10, of: browser, joules: 50),
+                process(2, of: music, joules: 0),
+            ], at: start)
         #expect(tracker.significantUse.isEmpty)
 
-        tracker.record([
-            process(1, of: browser, joules: 110), process(10, of: browser, joules: 55), process(2, of: music, joules: 20)
-        ], at: start + 5)
-        #expect(tracker.significantUse == [
-            AppEnergyUse(app: music, watts: 4),
-            AppEnergyUse(app: browser, watts: 3)
-        ])
+        tracker.record(
+            [
+                process(1, of: browser, joules: 110), process(10, of: browser, joules: 55),
+                process(2, of: music, joules: 20),
+            ], at: start + 5)
+        #expect(
+            tracker.significantUse == [
+                AppEnergyUse(app: music, watts: 4),
+                AppEnergyUse(app: browser, watts: 3),
+            ])
     }
 
     @Test("Averages over the window, so a short spike fades out")
@@ -43,11 +49,13 @@ struct AppEnergyTrackerTests {
         #expect(tracker.significantUse.isEmpty)
     }
 
-    @Test("An app needs 1 W to be listed but only 0.7 W to stay", arguments: [
-        (first: 0.9, second: 0.9, isListed: false),
-        (first: 1.2, second: 0.8, isListed: true),
-        (first: 1.2, second: 0.5, isListed: false)
-    ])
+    @Test(
+        "An app needs 1 W to be listed but only 0.7 W to stay",
+        arguments: [
+            (first: 0.9, second: 0.9, isListed: false),
+            (first: 1.2, second: 0.8, isListed: true),
+            (first: 1.2, second: 0.5, isListed: false),
+        ])
     func threshold(first: Double, second: Double, isListed: Bool) {
         var tracker = AppEnergyTracker(window: 10)
         tracker.record([process(2, of: music, joules: 0)], at: start)

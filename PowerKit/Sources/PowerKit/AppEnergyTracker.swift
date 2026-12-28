@@ -98,7 +98,8 @@ struct AppEnergyTracker {
         }
         let listed = Set(significantUse.map(\.app))
 
-        significantUse = totals
+        significantUse =
+            totals
             .filter { runningApps.contains($0.key) }
             .map { AppEnergyUse(app: $0.key, watts: $0.value / duration) }
             .filter { $0.watts >= (listed.contains($0.app) ? Self.insignificantWatts : Self.significantWatts) }
