@@ -56,6 +56,7 @@ public struct PowerSnapshot: Equatable, Sendable {
     }
 }
 
+/// The Mac's internal battery.
 public struct Battery: Equatable, Sendable {
     public enum State: Sendable {
         case charging

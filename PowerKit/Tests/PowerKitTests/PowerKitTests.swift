@@ -1,25 +1,30 @@
 import Foundation
 import IOKit.ps
 import Testing
+
 @testable import PowerKit
 
 @Suite("SMC values")
 struct SMCValueTests {
-    @Test("Decodes the types the sensors use", arguments: [
-        (SMCValue(type: "flt ", bytes: [0x00, 0x00, 0xDC, 0x41]), 27.5),
-        (SMCValue(type: "ui16", bytes: [0x0C, 0x34]), 13324),
-        (SMCValue(type: "si16", bytes: [0xF9, 0xFF]), -7),
-        (SMCValue(type: "ui8 ", bytes: [0x2A]), 42)
-    ] as [(SMCValue, Double)])
+    @Test(
+        "Decodes the types the sensors use",
+        arguments: [
+            (SMCValue(type: "flt ", bytes: [0x00, 0x00, 0xDC, 0x41]), 27.5),
+            (SMCValue(type: "ui16", bytes: [0x0C, 0x34]), 13324),
+            (SMCValue(type: "si16", bytes: [0xF9, 0xFF]), -7),
+            (SMCValue(type: "ui8 ", bytes: [0x2A]), 42),
+        ] as [(SMCValue, Double)])
     func decodes(value: SMCValue, expected: Double) {
         #expect(value.number == expected)
     }
 
-    @Test("Rejects unknown types, wrong sizes and non-finite numbers", arguments: [
-        SMCValue(type: "ch8*", bytes: [0x41]),
-        SMCValue(type: "ui16", bytes: [0x41]),
-        SMCValue(type: "flt ", bytes: [0x00, 0x00, 0x80, 0x7F])
-    ])
+    @Test(
+        "Rejects unknown types, wrong sizes and non-finite numbers",
+        arguments: [
+            SMCValue(type: "ch8*", bytes: [0x41]),
+            SMCValue(type: "ui16", bytes: [0x41]),
+            SMCValue(type: "flt ", bytes: [0x00, 0x00, 0x80, 0x7F]),
+        ])
     func rejects(value: SMCValue) {
         #expect(value.number == nil)
     }
@@ -31,16 +36,17 @@ struct ParsingTests {
         let base: PowerProperties = [
             kIOPSCurrentCapacityKey: 82,
             kIOPSMaxCapacityKey: 100,
-            kIOPSPowerSourceStateKey: kIOPSACPowerValue
+            kIOPSPowerSourceStateKey: kIOPSACPowerValue,
         ]
         return base.merging(changes) { $1 }
     }
 
     @Test func discharging() {
-        let battery = Battery(description: description([
-            kIOPSPowerSourceStateKey: kIOPSBatteryPowerValue,
-            kIOPSTimeToEmptyKey: 342
-        ]))
+        let battery = Battery(
+            description: description([
+                kIOPSPowerSourceStateKey: kIOPSBatteryPowerValue,
+                kIOPSTimeToEmptyKey: 342,
+            ]))
         #expect(battery == Battery(level: 82, state: .discharging, timeRemaining: .seconds(342 * 60)))
     }
 
@@ -72,7 +78,7 @@ struct ParsingTests {
         var battery = Battery(level: 82, state: .full)
         battery.addDetails(from: [
             "CycleCount": 5,
-            "BatteryData": ["DesignCapacity": 8532, "NominalChargeCapacity": capacity]
+            "BatteryData": ["DesignCapacity": 8532, "NominalChargeCapacity": capacity],
         ])
         #expect(battery.health == expected)
         #expect(battery.cycleCount == 5)
@@ -86,9 +92,10 @@ struct ParsingTests {
             "Current": 4700,
             "AdapterID": 0,
             "FamilyCode": NSNumber(value: UInt64(18_446_744_073_172_697_098)),
-            "Name": " "
+            "Name": " ",
         ])
-        #expect(charger == Charger(ratedWatts: 94, ratedLevel: ElectricalLevel(volts: 20, amps: 4.7), id: 0, family: 0xE000_400A))
+        let ratedLevel = ElectricalLevel(volts: 20, amps: 4.7)
+        #expect(charger == Charger(ratedWatts: 94, ratedLevel: ratedLevel, id: 0, family: 0xE000_400A))
     }
 }
 

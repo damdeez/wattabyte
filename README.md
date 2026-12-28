@@ -32,6 +32,8 @@ The app is signed with an Apple Development certificate, so macOS recognizes it 
 - `PowerKit/`: a Swift package that reads and models power data. No UI. Test it with `swift test`.
 - `Wattz/`: the app. AppKit for the menu bar item, SwiftUI for the dropdown.
 
+[AGENTS.md](AGENTS.md) says where things are and what to watch out for. It's written for coding agents, but it works for people too.
+
 ## Where the numbers come from
 
 Charge level, time remaining and charger details come from IOKit's public power source API. Battery health, cycle count, and the charger's port, profiles and cable come from the I/O Registry; the port entries are undocumented, so missing values are hidden.

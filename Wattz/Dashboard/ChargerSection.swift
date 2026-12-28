@@ -12,10 +12,9 @@ struct ChargerSection: View {
             DetailRow("Name", charger.name)
             DetailRow("Delivering now", snapshot.inputLevel?.formatted())
             if let chargerUse = snapshot.chargerUse, let ratedWatts = charger.ratedWatts {
-                DetailRow(
-                    "In use",
-                    String(localized: "\(chargerUse.formatted(.percent.precision(.fractionLength(0)))) of \(Double(ratedWatts).formattedAsWatts())")
-                )
+                let share = chargerUse.formatted(.percent.precision(.fractionLength(0)))
+                let maximum = Double(ratedWatts).formattedAsWatts()
+                DetailRow("In use", String(localized: "\(share) of \(maximum)"))
             } else {
                 DetailRow("Wattage", charger.ratedWatts.map { Double($0).formattedAsWatts() })
             }
@@ -54,50 +53,52 @@ private struct ChargerDetails: View {
     }
 }
 
-private extension ChargerPort {
+extension ChargerPort {
     /// The port's name, numbered only for USB-C because a Mac has a single MagSafe port.
-    var name: String {
+    fileprivate var name: String {
         kind == "USB-C" ? String(localized: "\(kind) port \(number)") : kind
     }
 }
 
-private extension Cable {
+extension Cable {
     /// What the cable reports, such as "Apple · 240 W · 80 Gbps".
-    var summary: String? {
+    fileprivate var summary: String? {
         let parts = [
             manufacturer,
             maximumWatts.map { Double($0).formattedAsWatts() },
-            gigabitsPerSecond.map { $0 < 1 ? "\(($0 * 1000).formatted()) Mbps" : "\($0.formatted()) Gbps" }
+            gigabitsPerSecond.map { $0 < 1 ? "\(($0 * 1000).formatted()) Mbps" : "\($0.formatted()) Gbps" },
         ].compactMap(\.self)
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 
-private extension ElectricalLevel {
+extension ElectricalLevel {
     /// The voltage and current, such as "20.0 V · 0.65 A".
-    func formatted() -> String {
+    fileprivate func formatted() -> String {
         "\(formattedVolts(fractionDigits: 1...1)) · \(formattedAmps(fractionDigits: 2...2))"
     }
 
-    func formatted(fractionDigits: ClosedRange<Int>) -> String {
+    fileprivate func formatted(fractionDigits: ClosedRange<Int>) -> String {
         "\(formattedVolts(fractionDigits: fractionDigits)) · \(formattedAmps(fractionDigits: fractionDigits))"
     }
 
-    func formattedVolts(fractionDigits: ClosedRange<Int>) -> String {
+    fileprivate func formattedVolts(fractionDigits: ClosedRange<Int>) -> String {
         Measurement(value: volts, unit: UnitElectricPotentialDifference.volts)
-            .formatted(.measurement(
-                width: .abbreviated,
-                usage: .asProvided,
-                numberFormatStyle: .number.precision(.fractionLength(fractionDigits))
-            ))
+            .formatted(
+                .measurement(
+                    width: .abbreviated,
+                    usage: .asProvided,
+                    numberFormatStyle: .number.precision(.fractionLength(fractionDigits))
+                ))
     }
 
-    func formattedAmps(fractionDigits: ClosedRange<Int>) -> String {
+    fileprivate func formattedAmps(fractionDigits: ClosedRange<Int>) -> String {
         Measurement(value: amps, unit: UnitElectricCurrent.amperes)
-            .formatted(.measurement(
-                width: .abbreviated,
-                usage: .asProvided,
-                numberFormatStyle: .number.precision(.fractionLength(fractionDigits))
-            ))
+            .formatted(
+                .measurement(
+                    width: .abbreviated,
+                    usage: .asProvided,
+                    numberFormatStyle: .number.precision(.fractionLength(fractionDigits))
+                ))
     }
 }

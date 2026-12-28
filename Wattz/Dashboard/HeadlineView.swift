@@ -49,8 +49,8 @@ struct HeadlineView: View {
     }
 }
 
-private extension Battery {
-    var stateDescription: LocalizedStringKey {
+extension Battery {
+    fileprivate var stateDescription: LocalizedStringKey {
         switch state {
         case .charging:
             "Charging"

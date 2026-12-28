@@ -46,8 +46,8 @@ extension Charger {
                 $0["Device Vendor ID"] as? Int == vendorID
                     && $0["Device Model ID"] as? Int == device?["Product ID"] as? Int
             }
-            name = name ?? (thunderboltDevice?["Device Model Name"] as? String)?
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let thunderboltName = thunderboltDevice?["Device Model Name"] as? String
+            name = name ?? thunderboltName?.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
         cable = registry.cables
@@ -56,19 +56,20 @@ extension Charger {
     }
 }
 
-private extension ElectricalLevel {
-    static func profiles(of supply: PowerProperties) -> [ElectricalLevel] {
+extension ElectricalLevel {
+    fileprivate static func profiles(of supply: PowerProperties) -> [ElectricalLevel] {
         // The registry stores the options as a set, so they arrive in no particular order.
         let options = supply["PowerSourceOptions"] as? NSSet ?? []
-        return options
+        return
+            options
             .compactMap { $0 as? PowerProperties }
             .compactMap { ElectricalLevel(millivolts: $0["Voltage (mV)"], milliamps: $0["Max Current (mA)"]) }
             .sorted { $0.volts < $1.volts }
     }
 }
 
-private extension ChargerPort {
-    init?(properties: PowerProperties) {
+extension ChargerPort {
+    fileprivate init?(properties: PowerProperties) {
         guard
             let kind = properties["ParentPortTypeDescription"] as? String,
             let number = properties["ParentPortNumber"] as? Int
@@ -92,28 +93,30 @@ extension Cable {
         let description = objects[3].reversed().reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
 
         let supportsExtendedPower = description >> 17 & 1 == 1
-        let maximumWatts: Int? = switch description >> 5 & 0b11 {
-        case 1:
-            60
-        case 2:
-            supportsExtendedPower ? 240 : 100
-        default:
-            nil
-        }
-        let gigabitsPerSecond: Double? = switch description & 0b111 {
-        case 0:
-            0.48
-        case 1:
-            5
-        case 2:
-            20
-        case 3:
-            40
-        case 4:
-            80
-        default:
-            nil
-        }
+        let maximumWatts: Int? =
+            switch description >> 5 & 0b11 {
+            case 1:
+                60
+            case 2:
+                supportsExtendedPower ? 240 : 100
+            default:
+                nil
+            }
+        let gigabitsPerSecond: Double? =
+            switch description & 0b111 {
+            case 0:
+                0.48
+            case 1:
+                5
+            case 2:
+                20
+            case 3:
+                40
+            case 4:
+                80
+            default:
+                nil
+            }
 
         self.init(
             manufacturer: (properties["Vendor ID"] as? Int).flatMap(USBVendor.name(for:)),
@@ -135,7 +138,7 @@ enum USBVendor {
         0x17EF: "Lenovo",
         0x18D1: "Google",
         0x291A: "Anker",
-        0x413C: "Dell"
+        0x413C: "Dell",
     ]
 
     static func name(for id: Int) -> String? {

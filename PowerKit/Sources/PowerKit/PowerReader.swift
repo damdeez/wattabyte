@@ -110,7 +110,8 @@ public final class SystemPowerReader: PowerReading {
 
     private func internalBattery(in powerSources: CFTypeRef) -> Battery? {
         let list = IOPSCopyPowerSourcesList(powerSources).takeRetainedValue() as [CFTypeRef]
-        return list
+        return
+            list
             .compactMap { IOPSGetPowerSourceDescription(powerSources, $0)?.takeUnretainedValue() as? PowerProperties }
             .first { $0[kIOPSTypeKey] as? String == kIOPSInternalBatteryType }
             .flatMap(Battery.init(description:))
