@@ -12,7 +12,7 @@ final class StatusItemController: NSObject {
     private let appEnergyMonitor: AppEnergyMonitor
     private let preferences: Preferences
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let popover = NSPopover()
+    private let panel = DropdownPanel()
     private var contentUpdates: Task<Void, Never>?
     private var outsideClickMonitor: Any?
 
@@ -22,7 +22,6 @@ final class StatusItemController: NSObject {
         self.preferences = preferences
         super.init()
         configureStatusItem()
-        configurePopover()
         observeContent()
     }
 
@@ -40,22 +39,11 @@ final class StatusItemController: NSObject {
         button.sendAction(on: .rightMouseUp)
     }
 
-    private func configurePopover() {
-        // A transient popover ignores clicks on the item it's attached to, and the system leaves
-        // closing to the app, so outside clicks are monitored instead.
-        popover.behavior = .applicationDefined
-        popover.delegate = self
-    }
-
-    private func makeDashboard() -> NSViewController {
-        let dashboard = NSHostingController(
-            rootView: DashboardView(monitor: monitor, appEnergyMonitor: appEnergyMonitor, preferences: preferences)
-                .onExitCommand { [weak self] in
-                    self?.endSession()
-                }
-        )
-        dashboard.sizingOptions = .preferredContentSize
-        return dashboard
+    private func makeDashboard() -> some View {
+        DashboardView(monitor: monitor, appEnergyMonitor: appEnergyMonitor, preferences: preferences)
+            .onExitCommand { [weak self] in
+                self?.endSession()
+            }
     }
 
     private func observeContent() {
@@ -89,6 +77,7 @@ final class StatusItemController: NSObject {
         statusItem.expandedInterfaceSession?.cancel()
     }
 
+    /// The system leaves closing to the app, so clicks outside the panel are watched for here.
     private func startMonitoringOutsideClicks() {
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown]
@@ -110,32 +99,18 @@ extension StatusItemController: NSStatusItemExpandedInterfaceDelegate {
         _ statusItem: NSStatusItem,
         didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession
     ) {
-        guard let button = statusItem.button else {
+        guard let itemWindow = statusItem.button?.window else {
             return
         }
         monitor.updateRate = .live
-        popover.contentViewController = makeDashboard()
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        popover.contentViewController?.view.window?.makeKey()
+        panel.open(makeDashboard(), below: itemWindow)
         startMonitoringOutsideClicks()
     }
 
     func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
         stopMonitoringOutsideClicks()
-        popover.animates = animated
-        popover.close()
-    }
-}
-
-extension StatusItemController: NSPopoverDelegate {
-    func popoverDidClose(_ notification: Notification) {
-        // This arrives after the closing animation, when the user may have opened it again.
-        guard statusItem.expandedInterfaceSession == nil else {
-            return
+        panel.dismiss(animated: animated) { [monitor] in
+            monitor.updateRate = .background
         }
-        monitor.updateRate = .background
-        // A closed popover keeps rendering its views, so only keep them while it's open.
-        popover.contentViewController = nil
-        popover.animates = true
     }
 }
