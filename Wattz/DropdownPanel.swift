@@ -11,6 +11,9 @@ final class DropdownPanel: NSPanel {
     /// Kept free next to the screen's edges when the item is too close to one.
     private static let screenMargin: CGFloat = 8
 
+    /// Called when Esc is pressed, since closing is up to the menu bar item.
+    var onCancel: (() -> Void)?
+
     /// The item's frame on screen, while the panel is open.
     private var anchor: NSRect?
 
@@ -29,6 +32,11 @@ final class DropdownPanel: NSPanel {
 
     /// Borderless windows refuse this by default, which would disable the keyboard.
     override var canBecomeKey: Bool { true }
+
+    /// SwiftUI's `onExitCommand` only works while a view has focus, which none has at first.
+    override func cancelOperation(_ sender: Any?) {
+        onCancel?()
+    }
 
     func open(_ content: some View, below item: NSWindow) {
         let hostingController = NSHostingController(
