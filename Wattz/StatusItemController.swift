@@ -22,6 +22,9 @@ final class StatusItemController: NSObject {
         self.preferences = preferences
         super.init()
         configureStatusItem()
+        panel.onCancel = { [weak self] in
+            self?.endSession()
+        }
         observeContent()
     }
 
@@ -41,9 +44,6 @@ final class StatusItemController: NSObject {
 
     private func makeDashboard() -> some View {
         DashboardView(monitor: monitor, appEnergyMonitor: appEnergyMonitor, preferences: preferences)
-            .onExitCommand { [weak self] in
-                self?.endSession()
-            }
     }
 
     private func observeContent() {
