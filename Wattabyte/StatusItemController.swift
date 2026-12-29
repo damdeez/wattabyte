@@ -48,12 +48,13 @@ final class StatusItemController: NSObject {
         button.sendAction(on: .rightMouseUp)
     }
 
-    private func makeDashboard() -> some View {
+    private func makeDashboard(maximumHeight: CGFloat) -> some View {
         DashboardView(
             monitor: monitor,
             memoryMonitor: memoryMonitor,
             appUseMonitor: appUseMonitor,
-            preferences: preferences
+            preferences: preferences,
+            maximumHeight: maximumHeight
         )
     }
 
@@ -121,7 +122,7 @@ extension StatusItemController: NSStatusItemExpandedInterfaceDelegate {
             return
         }
         monitor.updateRate = .live
-        panel.open(makeDashboard(), below: itemWindow)
+        panel.open(makeDashboard(maximumHeight: panel.maximumHeight(below: itemWindow)), below: itemWindow)
         startMonitoringOutsideClicks()
     }
 
