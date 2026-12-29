@@ -38,6 +38,15 @@ final class DropdownPanel: NSPanel {
         onCancel?()
     }
 
+    /// The space between a menu bar item and the bottom of its screen.
+    func maximumHeight(below item: NSWindow) -> CGFloat {
+        guard let screen = item.screen else {
+            return .infinity
+        }
+        // The panel goes in front of the Dock, so the Dock takes no space away.
+        return item.frame.minY - Self.menuBarSpacing - screen.frame.minY - Self.screenMargin
+    }
+
     func open(_ content: some View, below item: NSWindow) {
         let hostingController = NSHostingController(
             rootView: content.glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))

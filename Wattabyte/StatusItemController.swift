@@ -10,7 +10,7 @@ final class StatusItemController: NSObject {
 
     private let monitor: PowerMonitor
     private let memoryMonitor: MemoryMonitor
-    private let appEnergyMonitor: AppEnergyMonitor
+    private let appUseMonitor: AppUseMonitor
     private let preferences: Preferences
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let panel = DropdownPanel()
@@ -20,12 +20,12 @@ final class StatusItemController: NSObject {
     init(
         monitor: PowerMonitor,
         memoryMonitor: MemoryMonitor,
-        appEnergyMonitor: AppEnergyMonitor,
+        appUseMonitor: AppUseMonitor,
         preferences: Preferences
     ) {
         self.monitor = monitor
         self.memoryMonitor = memoryMonitor
-        self.appEnergyMonitor = appEnergyMonitor
+        self.appUseMonitor = appUseMonitor
         self.preferences = preferences
         super.init()
         configureStatusItem()
@@ -48,12 +48,13 @@ final class StatusItemController: NSObject {
         button.sendAction(on: .rightMouseUp)
     }
 
-    private func makeDashboard() -> some View {
+    private func makeDashboard(maximumHeight: CGFloat) -> some View {
         DashboardView(
             monitor: monitor,
             memoryMonitor: memoryMonitor,
-            appEnergyMonitor: appEnergyMonitor,
-            preferences: preferences
+            appUseMonitor: appUseMonitor,
+            preferences: preferences,
+            maximumHeight: maximumHeight
         )
     }
 
@@ -121,7 +122,7 @@ extension StatusItemController: NSStatusItemExpandedInterfaceDelegate {
             return
         }
         monitor.updateRate = .live
-        panel.open(makeDashboard(), below: itemWindow)
+        panel.open(makeDashboard(maximumHeight: panel.maximumHeight(below: itemWindow)), below: itemWindow)
         startMonitoringOutsideClicks()
     }
 

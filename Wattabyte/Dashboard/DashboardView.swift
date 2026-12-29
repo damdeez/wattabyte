@@ -5,17 +5,41 @@ import SwiftUI
 struct DashboardView: View {
     let monitor: PowerMonitor
     let memoryMonitor: MemoryMonitor
-    let appEnergyMonitor: AppEnergyMonitor
+    let appUseMonitor: AppUseMonitor
     @Bindable var preferences: Preferences
 
+    /// The details scroll when they don't fit in this height.
+    var maximumHeight = CGFloat.infinity
+
     var body: some View {
+        HeightLimit(maximum: maximumHeight) {
+            VStack(spacing: 0) {
+                ScrollView {
+                    details
+                        .padding([.horizontal, .top], 16)
+                        .padding(.bottom, 14)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+
+                // Stays in view, so the app can always be quit from here.
+                VStack(spacing: 14) {
+                    Divider()
+                    FooterView(displayMode: $preferences.displayMode)
+                }
+                .padding([.horizontal, .bottom], 16)
+            }
+        }
+        .frame(width: 320)
+    }
+
+    private var details: some View {
         let snapshot = monitor.snapshot
 
-        VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 14) {
             HeadlineView(snapshot: snapshot)
             PowerChart(history: monitor.history, now: snapshot.date)
             PowerFlowView(snapshot: snapshot)
-            AppEnergySection(significantUse: appEnergyMonitor.significantUse)
+            AppEnergySection(significantUse: appUseMonitor.significantEnergyUse)
             if let battery = snapshot.battery {
                 BatterySection(battery: battery)
             }
@@ -23,13 +47,9 @@ struct DashboardView: View {
                 ChargerSection(charger: charger, snapshot: snapshot)
             }
             if let memory = memoryMonitor.use {
-                MemorySection(memory: memory)
+                MemorySection(memory: memory, appUse: appUseMonitor.memoryUse)
             }
-            Divider()
-            FooterView(displayMode: $preferences.displayMode)
         }
-        .padding(16)
-        .frame(width: 320)
     }
 }
 
@@ -37,14 +57,14 @@ struct DashboardView: View {
     #Preview("Charging") {
         DashboardView(
             monitor: .preview(.charging), memoryMonitor: .preview(.relaxed),
-            appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences()
+            appUseMonitor: .preview, preferences: Preferences()
         )
     }
 
     #Preview("On battery") {
         DashboardView(
             monitor: .preview(.onBattery), memoryMonitor: .preview(.underPressure),
-            appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences()
+            appUseMonitor: .preview, preferences: Preferences()
         )
     }
 #endif

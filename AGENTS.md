@@ -34,7 +34,8 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 | `PowerSourceParsing.swift` | Turns the dictionaries macOS returns into those values |
 | `PortRegistry.swift`, `IORegistry.swift` | What the ports know about the charger and cable |
 | `SMCConnection.swift`, `SMCValue.swift` | Live sensor readings |
-| `AppEnergyMonitor.swift`, `AppEnergyTracker.swift`, `ProcessEnergyReader.swift` | Which apps use significant energy |
+| `AppUseMonitor.swift`, `ProcessUseReader.swift`, `ProcessUse.swift` | Reads the energy and memory of every app's processes |
+| `AppEnergyTracker.swift`, `AppMemoryUse.swift` | Which apps use significant energy, and how much memory each app uses |
 | `MemoryMonitor.swift`, `MemoryReader.swift`, `MemoryUse.swift` | Memory in use, pressure and swap |
 | `StatusItemContent.swift` | The menu bar item's icons and text, and how watts are written |
 | `CPowerKit/` | C declarations of undocumented system interfaces |
