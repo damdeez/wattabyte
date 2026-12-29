@@ -1,6 +1,6 @@
 # Working on Wattz
 
-Wattz is a small menu bar app for macOS 27 that shows how much power a MacBook is getting or using: AppKit and SwiftUI, Swift 6, no dependencies. Keep it small. Ask before adding a dependency, a setting or anything that uses the network.
+Wattz is a small menu bar app for macOS 27 that shows how much power a MacBook is getting or using, and how much memory is in use: AppKit and SwiftUI, Swift 6, no dependencies. Keep it small. Ask before adding a dependency, a setting or anything that uses the network.
 
 ## Commands
 
@@ -22,7 +22,7 @@ xcodebuild -project Wattz.xcodeproj -scheme Wattz -configuration Debug \
 
 ## Where things are
 
-`PowerKit/` is a Swift package that reads and models power data. It has no views, and it's where the tests are.
+`PowerKit/` is a Swift package that reads and models power and memory data. It has no views, and it's where the tests are.
 
 | File | What it does |
 | --- | --- |
@@ -33,7 +33,8 @@ xcodebuild -project Wattz.xcodeproj -scheme Wattz -configuration Debug \
 | `PortRegistry.swift`, `IORegistry.swift` | What the ports know about the charger and cable |
 | `SMCConnection.swift`, `SMCValue.swift` | Live sensor readings |
 | `AppEnergyMonitor.swift`, `AppEnergyTracker.swift`, `ProcessEnergyReader.swift` | Which apps use significant energy |
-| `StatusItemContent.swift` | The menu bar item's icon and text, and how watts are written |
+| `MemoryMonitor.swift`, `MemoryReader.swift`, `MemoryUse.swift` | Memory in use, pressure and swap |
+| `StatusItemContent.swift` | The menu bar item's icons and text, and how watts are written |
 | `CPowerKit/` | C declarations of undocumented system interfaces |
 
 `Wattz/` is the app.
@@ -42,6 +43,7 @@ xcodebuild -project Wattz.xcodeproj -scheme Wattz -configuration Debug \
 | --- | --- |
 | `AppDelegate.swift`, `main.swift` | Launching |
 | `StatusItemController.swift` | The menu bar item: clicks, and opening and closing the dropdown |
+| `StackedStatusImage.swift` | Draws the two small lines of the compact menu bar item |
 | `DropdownPanel.swift` | The dropdown's window: shape, position and fading out |
 | `Preferences.swift`, `LoginItem.swift` | Saved settings and opening at login |
 | `Dashboard/DashboardView.swift` | The dropdown's content, made of the other views in `Dashboard/` |

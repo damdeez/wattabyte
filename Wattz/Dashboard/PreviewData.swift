@@ -16,6 +16,32 @@
         }
     }
 
+    extension MemoryMonitor {
+        static func preview(_ use: MemoryUse) -> MemoryMonitor {
+            MemoryMonitor(reader: PreviewMemoryReader(use: use))
+        }
+    }
+
+    private struct PreviewMemoryReader: MemoryReading {
+        let use: MemoryUse
+
+        func read() -> MemoryUse? {
+            use
+        }
+    }
+
+    extension MemoryUse {
+        private static let gigabyte: UInt64 = 1 << 30
+
+        static let relaxed = MemoryUse(
+            used: gigabyte * 91 / 5, total: gigabyte * 48, pressure: .normal, swapUsed: 0
+        )
+
+        static let underPressure = MemoryUse(
+            used: gigabyte * 204 / 5, total: gigabyte * 48, pressure: .high, swapUsed: gigabyte * 38 / 5
+        )
+    }
+
     extension Charger {
         fileprivate static var preview: Charger {
             var charger = Charger(
