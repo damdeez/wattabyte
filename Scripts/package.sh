@@ -2,9 +2,9 @@
 # Builds build/Wattabyte.zip, the file to attach to a GitHub release. Signs it and has Apple notarize it,
 # so it opens without a warning. That needs two things on this Mac, both from an Apple Developer account:
 # - a "Developer ID Application" certificate
-# - a notary login saved with: xcrun notarytool store-credentials <name>
-#   It belongs to the account, not the app, so this uses the one saved as "plop" unless NOTARY_PROFILE says otherwise.
-#   macOS hides it while the screen is locked, and notarytool then says it doesn't exist.
+# - a notary login saved with:
+#   xcrun notarytool store-credentials notary --keychain ~/Library/Keychains/login.keychain-db
+#   Without --keychain, macOS hides the login while the screen is locked.
 set -euo pipefail
 
 cd "${0:A:h}/.."
@@ -26,7 +26,8 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Release
 codesign --verify --strict "$app"
 
 zip_app
-xcrun notarytool submit "$zip" --keychain-profile "${NOTARY_PROFILE:-plop}" --wait
+xcrun notarytool submit "$zip" --wait \
+    --keychain-profile notary --keychain ~/Library/Keychains/login.keychain-db
 # Attaches Apple's approval, so the app opens offline too. Fails if Apple turned it down.
 xcrun stapler staple "$app"
 spctl --assess --type execute "$app"
