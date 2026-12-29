@@ -20,6 +20,8 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 
 `./Scripts/install.sh` replaces the copy in `/Applications` and restarts it. Don't run it unless asked.
 
+`main` only changes through pull requests. Work on a branch, open a pull request when the change is done, and leave merging to the maintainer. Nothing on GitHub checks them, so run the format check, the tests and the build yourself first.
+
 ## Where things are
 
 `PowerKit/` is a Swift package that reads and models power and memory data. It has no views, and it's where the tests are.
@@ -43,7 +45,7 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 | --- | --- |
 | `AppDelegate.swift`, `main.swift` | Launching |
 | `StatusItemController.swift` | The menu bar item: clicks, and opening and closing the dropdown |
-| `StackedStatusImage.swift` | Draws the two small lines of the compact menu bar item |
+| `StackedStatusImage.swift` | Draws the two small lines of the "Power + memory" menu bar item |
 | `DropdownPanel.swift` | The dropdown's window: shape, position and fading out |
 | `Preferences.swift`, `LoginItem.swift` | Saved settings and opening at login |
 | `Dashboard/DashboardView.swift` | The dropdown's content, made of the other views in `Dashboard/` |
