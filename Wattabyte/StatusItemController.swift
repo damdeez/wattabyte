@@ -9,6 +9,7 @@ final class StatusItemController: NSObject {
     private static let fontSize: CGFloat = 12
 
     private let monitor: PowerMonitor
+    private let loadMonitor: LoadMonitor
     private let memoryMonitor: MemoryMonitor
     private let appUseMonitor: AppUseMonitor
     private let preferences: Preferences
@@ -19,11 +20,13 @@ final class StatusItemController: NSObject {
 
     init(
         monitor: PowerMonitor,
+        loadMonitor: LoadMonitor,
         memoryMonitor: MemoryMonitor,
         appUseMonitor: AppUseMonitor,
         preferences: Preferences
     ) {
         self.monitor = monitor
+        self.loadMonitor = loadMonitor
         self.memoryMonitor = memoryMonitor
         self.appUseMonitor = appUseMonitor
         self.preferences = preferences
@@ -51,6 +54,7 @@ final class StatusItemController: NSObject {
     private func makeDashboard(maximumHeight: CGFloat) -> some View {
         DashboardView(
             monitor: monitor,
+            loadMonitor: loadMonitor,
             memoryMonitor: memoryMonitor,
             appUseMonitor: appUseMonitor,
             preferences: preferences,

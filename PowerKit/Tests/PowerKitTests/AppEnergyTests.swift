@@ -10,7 +10,7 @@ struct AppEnergyTrackerTests {
     private let music = RunningApp(processID: 2, name: "Music")
 
     private func process(_ id: pid_t, of app: RunningApp, joules: Double, startTime: UInt64 = 0) -> ProcessUse {
-        ProcessUse(id: .init(processID: id, startTime: startTime), app: app, joules: joules, memory: 0)
+        ProcessUse(id: .init(processID: id, startTime: startTime), app: app, joules: joules, cpuSeconds: 0, memory: 0)
     }
 
     @Test("Adds up an app's processes and sorts by power")
