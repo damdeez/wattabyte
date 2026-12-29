@@ -11,7 +11,7 @@ public struct RunningApp: Hashable, Sendable {
     }
 }
 
-/// The energy one process has used since it started, and the memory it uses now.
+/// The energy and CPU time one process has used since it started, and the memory it uses now.
 public struct ProcessUse: Sendable {
     /// Process IDs get reused, so the start time is needed to tell processes apart.
     public struct ID: Hashable, Sendable {
@@ -27,13 +27,16 @@ public struct ProcessUse: Sendable {
     let id: ID
     let app: RunningApp
     let joules: Double
+    /// Adds up over cores, so it can grow faster than the clock.
+    let cpuSeconds: Double
     /// The memory in bytes, counted the way Activity Monitor does.
     let memory: UInt64
 
-    public init(id: ID, app: RunningApp, joules: Double, memory: UInt64) {
+    public init(id: ID, app: RunningApp, joules: Double, cpuSeconds: Double, memory: UInt64) {
         self.id = id
         self.app = app
         self.joules = joules
+        self.cpuSeconds = cpuSeconds
         self.memory = memory
     }
 }

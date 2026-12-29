@@ -19,7 +19,7 @@ struct AppUseTests {
     private let notes = RunningApp(processID: 3, name: "Notes")
 
     private func process(_ id: pid_t, of app: RunningApp, memory: UInt64) -> ProcessUse {
-        ProcessUse(id: .init(processID: id, startTime: 0), app: app, joules: 0, memory: memory)
+        ProcessUse(id: .init(processID: id, startTime: 0), app: app, joules: 0, cpuSeconds: 0, memory: memory)
     }
 
     @Test("Adds up the memory of an app's processes and sorts by it")
@@ -39,6 +39,20 @@ struct AppUseTests {
     func equalMemory() {
         let processes = [notes, browser, music].map { process($0.processID, of: $0, memory: 100) }
         #expect(AppMemoryUse.perApp(processes).map(\.app) == [browser, music, notes])
+    }
+
+    @Test("A process without an app counts towards the app that started it")
+    func nearestApp() {
+        // An app started an agent, which started a shell. Another process was started by the system.
+        let parents: [pid_t: pid_t] = [30: 20, 20: 1, 40: 1]
+        func app(for processID: pid_t) -> RunningApp? {
+            SystemProcessUseReader.nearestApp(
+                to: processID, app: { $0 == 20 ? browser : nil }, parent: { parents[$0] })
+        }
+        #expect(app(for: 20) == browser)
+        #expect(app(for: 30) == browser)
+        #expect(app(for: 40) == nil)
+        #expect(app(for: 50) == nil)
     }
 
     @Test("Energy counters on this Mac only go up")

@@ -2,19 +2,26 @@ import AppKit
 import CPowerKit
 import Darwin
 
-/// Something that can read how much energy and memory the processes of running apps use.
+/// Something that can read how much energy, CPU time and memory the processes of running apps use.
 @MainActor
 public protocol ProcessUseReading {
     func read() -> [ProcessUse]
 }
 
-/// Reads the energy and memory counters macOS keeps for every process.
+/// Reads the energy, CPU and memory counters macOS keeps for every process.
 ///
 /// Only the user's own processes can be read, which covers their apps but not system services.
 @MainActor
 public final class SystemProcessUseReader: ProcessUseReading {
     /// The app each known process belongs to, or `nil` if it doesn't belong to one.
     private var apps: [ProcessUse.ID: RunningApp?] = [:]
+
+    /// CPU time is counted in ticks of the Mac's clock, which aren't nanoseconds on Apple silicon.
+    private let secondsPerTick: Double = {
+        var timebase = mach_timebase_info()
+        mach_timebase_info(&timebase)
+        return Double(timebase.numer) / Double(timebase.denom) / 1_000_000_000
+    }()
 
     public init() {}
 
@@ -25,12 +32,16 @@ public final class SystemProcessUseReader: ProcessUseReading {
                 return nil
             }
             let id = ProcessUse.ID(processID: processID, startTime: usage.ri_proc_start_abstime)
-            let app = apps[id] ?? app(responsibleFor: processID)
+            let app = apps[id] ?? app(for: processID)
             knownApps[id] = .some(app)
 
             return app.map {
                 ProcessUse(
-                    id: id, app: $0, joules: Double(usage.ri_energy_nj) / 1_000_000_000, memory: usage.ri_phys_footprint
+                    id: id,
+                    app: $0,
+                    joules: Double(usage.ri_energy_nj) / 1_000_000_000,
+                    cpuSeconds: Double(usage.ri_user_time + usage.ri_system_time) * secondsPerTick,
+                    memory: usage.ri_phys_footprint
                 )
             }
         }
@@ -53,6 +64,40 @@ public final class SystemProcessUseReader: ProcessUseReading {
             }
         }
         return status == 0 ? usage : nil
+    }
+
+    /// The app a process belongs to.
+    ///
+    /// Command line tools can be responsible for themselves, even when an app started them. Coding agents do
+    /// this, so without looking at what started them, none of their work would count towards an app.
+    private func app(for processID: pid_t) -> RunningApp? {
+        Self.nearestApp(to: processID, app: app(responsibleFor:), parent: parent(of:))
+    }
+
+    /// The app of a process, or else of the closest process above it that has one.
+    nonisolated static func nearestApp(
+        to processID: pid_t,
+        app: (pid_t) -> RunningApp?,
+        parent: (pid_t) -> pid_t?
+    ) -> RunningApp? {
+        var current: pid_t? = processID
+        // Process 1 starts everything, so it says nothing about where a process belongs.
+        while let processID = current, processID > 1 {
+            if let app = app(processID) {
+                return app
+            }
+            current = parent(processID)
+        }
+        return nil
+    }
+
+    private func parent(of processID: pid_t) -> pid_t? {
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(processID, PROC_PIDTBSDINFO, 0, &info, size) == size else {
+            return nil
+        }
+        return pid_t(info.pbi_ppid)
     }
 
     private func app(responsibleFor processID: pid_t) -> RunningApp? {

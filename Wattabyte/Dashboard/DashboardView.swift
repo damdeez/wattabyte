@@ -4,6 +4,7 @@ import SwiftUI
 /// The dropdown: a live reading, its recent history and the details behind it.
 struct DashboardView: View {
     let monitor: PowerMonitor
+    let loadMonitor: LoadMonitor
     let memoryMonitor: MemoryMonitor
     let appUseMonitor: AppUseMonitor
     @Bindable var preferences: Preferences
@@ -46,6 +47,7 @@ struct DashboardView: View {
             if let charger = snapshot.charger {
                 ChargerSection(charger: charger, snapshot: snapshot)
             }
+            LoadSection(load: loadMonitor.load, busiestApp: appUseMonitor.cpuUse.first)
             if let memory = memoryMonitor.use {
                 MemorySection(memory: memory, appUse: appUseMonitor.memoryUse)
             }
@@ -56,14 +58,14 @@ struct DashboardView: View {
 #if DEBUG
     #Preview("Charging") {
         DashboardView(
-            monitor: .preview(.charging), memoryMonitor: .preview(.relaxed),
+            monitor: .preview(.charging), loadMonitor: .preview, memoryMonitor: .preview(.relaxed),
             appUseMonitor: .preview, preferences: Preferences()
         )
     }
 
     #Preview("On battery") {
         DashboardView(
-            monitor: .preview(.onBattery), memoryMonitor: .preview(.underPressure),
+            monitor: .preview(.onBattery), loadMonitor: .preview, memoryMonitor: .preview(.underPressure),
             appUseMonitor: .preview, preferences: Preferences()
         )
     }

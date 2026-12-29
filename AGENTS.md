@@ -1,6 +1,6 @@
 # Working on Wattabyte
 
-Wattabyte is a small menu bar app for macOS 27 that shows how much power a MacBook is getting or using, and how much memory is in use: AppKit and SwiftUI, Swift 6, no dependencies. Keep it small. Ask before adding a dependency, a setting or anything that uses the network.
+Wattabyte is a small menu bar app for macOS 27 that shows how much power a MacBook is getting or using, how busy its processors are, and how much memory is in use: AppKit and SwiftUI, Swift 6, no dependencies. Keep it small. Ask before adding a dependency, a setting or anything that uses the network.
 
 ## Commands
 
@@ -34,8 +34,9 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 | `PowerSourceParsing.swift` | Turns the dictionaries macOS returns into those values |
 | `PortRegistry.swift`, `IORegistry.swift` | What the ports know about the charger and cable |
 | `SMCConnection.swift`, `SMCValue.swift` | Live sensor readings |
-| `AppUseMonitor.swift`, `ProcessUseReader.swift`, `ProcessUse.swift` | Reads the energy and memory of every app's processes |
-| `AppEnergyTracker.swift`, `AppMemoryUse.swift` | Which apps use significant energy, and how much memory each app uses |
+| `AppUseMonitor.swift`, `ProcessUseReader.swift`, `ProcessUse.swift` | Reads the energy, CPU time and memory of every app's processes |
+| `AppEnergyTracker.swift`, `AppCPUUse.swift`, `AppMemoryUse.swift` | Which apps use significant energy, and how much CPU and memory each app uses |
+| `LoadMonitor.swift`, `LoadReader.swift`, `SystemLoad.swift` | How busy the CPU and GPU are |
 | `MemoryMonitor.swift`, `MemoryReader.swift`, `MemoryUse.swift` | Memory in use, pressure and swap |
 | `StatusItemContent.swift` | The menu bar item's icons and text, and how watts are written |
 | `CPowerKit/` | C declarations of undocumented system interfaces |

@@ -42,17 +42,46 @@
         )
     }
 
-    extension AppUseMonitor {
-        static var preview: AppUseMonitor {
-            let monitor = AppUseMonitor(reader: PreviewProcessReader())
+    extension LoadMonitor {
+        static var preview: LoadMonitor {
+            let monitor = LoadMonitor(reader: PreviewLoadReader())
             monitor.refresh()
             return monitor
         }
     }
 
-    private struct PreviewProcessReader: ProcessUseReading {
+    private final class PreviewLoadReader: LoadReading {
+        private var busy: UInt32 = 0
+        private var idle: UInt32 = 0
+
+        func cpuTicks() -> CPUTicks? {
+            busy += 23
+            idle += 77
+            return CPUTicks(busy: busy, idle: idle)
+        }
+
+        func gpuLoad() -> Double? {
+            0.17
+        }
+    }
+
+    extension AppUseMonitor {
+        static var preview: AppUseMonitor {
+            let monitor = AppUseMonitor(reader: PreviewProcessReader())
+            // CPU use is the difference between two readings.
+            monitor.refresh(at: .now - 5)
+            monitor.refresh()
+            return monitor
+        }
+    }
+
+    private final class PreviewProcessReader: ProcessUseReading {
+        private var cpuSeconds = 0.0
+
         func read() -> [ProcessUse] {
-            [
+            // A sixth of all cores for the 5 seconds between readings.
+            cpuSeconds += 5 * Double(ProcessInfo.processInfo.activeProcessorCount) / 6
+            return [
                 process(1, of: "Xcode", "com.apple.dt.Xcode", megabytes: 6554),
                 process(2, of: "Messages", "com.apple.MobileSMS", megabytes: 1229),
                 process(3, of: "Finder", "com.apple.finder", megabytes: 410),
@@ -66,7 +95,8 @@
             let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first
             let app = RunningApp(processID: running?.processIdentifier ?? -number, name: name)
             return ProcessUse(
-                id: .init(processID: app.processID, startTime: 0), app: app, joules: 0, memory: megabytes << 20
+                id: .init(processID: app.processID, startTime: 0), app: app, joules: 0,
+                cpuSeconds: number == 1 ? cpuSeconds : 0, memory: megabytes << 20
             )
         }
     }
