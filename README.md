@@ -4,7 +4,7 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/menu-bar-dark.png">
-  <img src="Screenshots/menu-bar-light.png" width="712" alt="Wattabyte in the menu bar: watts from the charger, watts used on battery, and battery level">
+  <img src="Screenshots/menu-bar-light.png" width="712" alt="Wattabyte in the menu bar: battery level, watts from the charger, and watts above memory in use">
 </picture>
 
 - **Right-click** the menu bar item to switch between battery level, watts, and a compact view with watts above memory in use.

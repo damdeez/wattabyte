@@ -20,7 +20,7 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 
 `./Scripts/install.sh` replaces the copy in `/Applications` and restarts it. Don't run it unless asked.
 
-`main` only changes through pull requests. Work on a branch, open a pull request when the change is done, and leave merging to the maintainer. Nothing on GitHub checks them, so run the format check, the tests and the build yourself first.
+`main` only changes through pull requests. Work on a branch, open a pull request when the change is done, and leave merging to the maintainer. Codex reviews them, but nothing on GitHub runs the checks, so run the format check, the tests and the build yourself first.
 
 ## Where things are
 
