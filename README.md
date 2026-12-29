@@ -17,15 +17,29 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
 
 The images are rendered from sample data.
 
-## Install
+It never goes online. Everything it reads stays on your Mac.
+
+## Download
+
+Needs a MacBook with macOS 27 or later.
+
+1. Download `Wattabyte.zip` from the [latest release](https://github.com/damdeez/wattabyte/releases/latest).
+2. Open the zip and drag Wattabyte to your Applications folder.
+3. Open Wattabyte. It's notarized by Apple, so macOS only asks whether you want to open something from the internet.
+
+There's no update check, because that would mean going online. New versions show up on the releases page.
+
+## Build it yourself
+
+Needs macOS 27 and Xcode 27.
 
 ```sh
-./Scripts/install.sh
+./Scripts/install.sh CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
 ```
 
 Builds the app, puts it in `/Applications` and opens it from there.
 
-The app is signed with an Apple Development certificate, so macOS recognizes it as the same app after every update. "Open at login" depends on that. To build it with another account, change the team under Signing & Capabilities in Xcode.
+This signs the app for your Mac only, so no Apple account is needed. macOS then sees every build as a different app, and you may have to turn on "Open at login" again after an update. To avoid that, change the team under Signing & Capabilities in Xcode to your own, and run the script without the two settings.
 
 ## Structure
 
@@ -45,3 +59,26 @@ Memory in use is what Activity Monitor calls "Memory Used": app, wired and compr
 Memory per app is what Activity Monitor shows in its "Memory" column, with helper processes added to the app responsible for them, just like energy. That includes memory that was compressed or moved to swap, so the apps can add up to more than the memory in use.
 
 Live watts come from the System Management Controller (SMC), because the public data only refreshes about once a minute. Apple doesn't document the SMC interface, so the app can't be sandboxed or sold on the Mac App Store, and it falls back to the slower data when a sensor is missing.
+
+## Releasing
+
+Change the version (`MARKETING_VERSION`, in Debug and Release) in the Xcode project in a pull request. Once it's merged, from an up-to-date `main`:
+
+```sh
+./Scripts/package.sh
+gh release create v1.0 build/Wattabyte.zip --generate-notes
+```
+
+`package.sh` signs the app and has Apple notarize it, which takes an Apple Developer account. The top of the script says what it needs.
+
+## Contributing
+
+This is a personal project, kept small on purpose. Bug reports and small fixes are welcome, though I may not get to everything. For a new feature, open an issue first.
+
+Changes to `main` go through a pull request. It needs passing tests and the maintainer's approval.
+
+For a security problem, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

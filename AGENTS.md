@@ -18,9 +18,9 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
     PRODUCT_BUNDLE_IDENTIFIER=fun.damir.WattabyteTest -quiet build
 ```
 
-`./Scripts/install.sh` replaces the copy in `/Applications` and restarts it. Don't run it unless asked.
+`./Scripts/install.sh` replaces the copy in `/Applications` and restarts it. `./Scripts/package.sh` signs a release and sends it to Apple to notarize. Don't run either unless asked.
 
-`main` only changes through pull requests. Work on a branch, open a pull request when the change is done, and leave merging to the maintainer. Codex reviews them, but nothing on GitHub runs the checks, so run the format check, the tests and the build yourself first.
+`main` only changes through pull requests. Work on a branch, open a pull request when the change is done, and leave merging to the maintainer. GitHub runs the format check, the tests and the build on each one, and Codex reviews it. Run them yourself first.
 
 ## Where things are
 
@@ -61,7 +61,7 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 - **The dropdown copies the system's own.** `NSPopover` always draws an arrow, so it's a plain panel. Its corner radius and its gap below the menu bar were measured from the battery dropdown in macOS 27.
 - **The dropdown opens and closes through `NSStatusItemExpandedInterfaceSession`.** To close it, cancel the session instead of the panel, or the menu bar thinks it's still open.
 - **The app can't be sandboxed**, because the SMC is out of reach from a sandbox.
-- **Keep the signing identity.** macOS uses it to recognize the app after an update, and "Open at login" depends on that.
+- **Keep the signing identity.** macOS uses it to recognize the app after an update, and "Open at login" depends on that. Releases are signed with Developer ID and `install.sh` uses Apple Development, so switching between the two can turn it off.
 - **Keep real serial numbers out of the repository.** Chargers report theirs, so use made-up ones in tests, previews and screenshots.
 
 ## Style
