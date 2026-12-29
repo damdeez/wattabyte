@@ -1,5 +1,5 @@
 #if DEBUG
-    import Foundation
+    import AppKit
     import PowerKit
 
     extension PowerMonitor {
@@ -40,6 +40,35 @@
         static let underPressure = MemoryUse(
             used: gigabyte * 204 / 5, total: gigabyte * 48, pressure: .high, swapUsed: gigabyte * 38 / 5
         )
+    }
+
+    extension AppUseMonitor {
+        static var preview: AppUseMonitor {
+            let monitor = AppUseMonitor(reader: PreviewProcessReader())
+            monitor.refresh()
+            return monitor
+        }
+    }
+
+    private struct PreviewProcessReader: ProcessUseReading {
+        func read() -> [ProcessUse] {
+            [
+                process(1, of: "Xcode", "com.apple.dt.Xcode", megabytes: 6554),
+                process(2, of: "Messages", "com.apple.MobileSMS", megabytes: 1229),
+                process(3, of: "Finder", "com.apple.finder", megabytes: 410),
+            ]
+        }
+
+        /// The icon only shows for apps that are running. The others get a made-up process ID.
+        private func process(
+            _ number: pid_t, of name: String, _ bundleIdentifier: String, megabytes: UInt64
+        ) -> ProcessUse {
+            let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first
+            let app = RunningApp(processID: running?.processIdentifier ?? -number, name: name)
+            return ProcessUse(
+                id: .init(processID: app.processID, startTime: 0), app: app, joules: 0, memory: megabytes << 20
+            )
+        }
     }
 
     extension Charger {

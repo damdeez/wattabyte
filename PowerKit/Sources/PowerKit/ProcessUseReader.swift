@@ -2,33 +2,37 @@ import AppKit
 import CPowerKit
 import Darwin
 
-/// Something that can read how much energy the processes of running apps have used.
+/// Something that can read how much energy and memory the processes of running apps use.
 @MainActor
-public protocol ProcessEnergyReading {
-    func read() -> [ProcessEnergy]
+public protocol ProcessUseReading {
+    func read() -> [ProcessUse]
 }
 
-/// Reads the energy counters macOS keeps for every process.
+/// Reads the energy and memory counters macOS keeps for every process.
 ///
 /// Only the user's own processes can be read, which covers their apps but not system services.
 @MainActor
-public final class SystemProcessEnergyReader: ProcessEnergyReading {
+public final class SystemProcessUseReader: ProcessUseReading {
     /// The app each known process belongs to, or `nil` if it doesn't belong to one.
-    private var apps: [ProcessEnergy.ID: RunningApp?] = [:]
+    private var apps: [ProcessUse.ID: RunningApp?] = [:]
 
     public init() {}
 
-    public func read() -> [ProcessEnergy] {
-        var knownApps: [ProcessEnergy.ID: RunningApp?] = [:]
-        let processes = allProcessIDs().compactMap { processID -> ProcessEnergy? in
+    public func read() -> [ProcessUse] {
+        var knownApps: [ProcessUse.ID: RunningApp?] = [:]
+        let processes = allProcessIDs().compactMap { processID -> ProcessUse? in
             guard let usage = resourceUsage(of: processID) else {
                 return nil
             }
-            let id = ProcessEnergy.ID(processID: processID, startTime: usage.ri_proc_start_abstime)
+            let id = ProcessUse.ID(processID: processID, startTime: usage.ri_proc_start_abstime)
             let app = apps[id] ?? app(responsibleFor: processID)
             knownApps[id] = .some(app)
 
-            return app.map { ProcessEnergy(id: id, app: $0, joules: Double(usage.ri_energy_nj) / 1_000_000_000) }
+            return app.map {
+                ProcessUse(
+                    id: id, app: $0, joules: Double(usage.ri_energy_nj) / 1_000_000_000, memory: usage.ri_phys_footprint
+                )
+            }
         }
         apps = knownApps
         return processes

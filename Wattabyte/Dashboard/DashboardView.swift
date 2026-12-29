@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardView: View {
     let monitor: PowerMonitor
     let memoryMonitor: MemoryMonitor
-    let appEnergyMonitor: AppEnergyMonitor
+    let appUseMonitor: AppUseMonitor
     @Bindable var preferences: Preferences
 
     var body: some View {
@@ -15,7 +15,7 @@ struct DashboardView: View {
             HeadlineView(snapshot: snapshot)
             PowerChart(history: monitor.history, now: snapshot.date)
             PowerFlowView(snapshot: snapshot)
-            AppEnergySection(significantUse: appEnergyMonitor.significantUse)
+            AppEnergySection(significantUse: appUseMonitor.significantEnergyUse)
             if let battery = snapshot.battery {
                 BatterySection(battery: battery)
             }
@@ -23,7 +23,7 @@ struct DashboardView: View {
                 ChargerSection(charger: charger, snapshot: snapshot)
             }
             if let memory = memoryMonitor.use {
-                MemorySection(memory: memory)
+                MemorySection(memory: memory, appUse: appUseMonitor.memoryUse)
             }
             Divider()
             FooterView(displayMode: $preferences.displayMode)
@@ -37,14 +37,14 @@ struct DashboardView: View {
     #Preview("Charging") {
         DashboardView(
             monitor: .preview(.charging), memoryMonitor: .preview(.relaxed),
-            appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences()
+            appUseMonitor: .preview, preferences: Preferences()
         )
     }
 
     #Preview("On battery") {
         DashboardView(
             monitor: .preview(.onBattery), memoryMonitor: .preview(.underPressure),
-            appEnergyMonitor: AppEnergyMonitor(), preferences: Preferences()
+            appUseMonitor: .preview, preferences: Preferences()
         )
     }
 #endif

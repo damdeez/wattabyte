@@ -1,4 +1,3 @@
-import AppKit
 import PowerKit
 import SwiftUI
 
@@ -16,35 +15,11 @@ struct AppEnergySection: View {
             } else {
                 DetailSection(title: "Using significant energy") {
                     ForEach(significantUse.prefix(Self.maximumCount)) { use in
-                        AppEnergyRow(use: use)
+                        AppRow(app: use.app, value: use.watts.formattedAsWatts(fractionDigits: 1))
                     }
                 }
             }
         }
         .help("Estimated average over the last minute")
-    }
-}
-
-private struct AppEnergyRow: View {
-    let use: AppEnergyUse
-
-    var body: some View {
-        LabeledContent {
-            Text(use.watts.formattedAsWatts(fractionDigits: 1))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-        } label: {
-            HStack(spacing: 6) {
-                if let icon = NSRunningApplication(processIdentifier: use.app.processID)?.icon {
-                    Image(nsImage: icon)
-                        .resizable()
-                        .frame(width: 18, height: 18)
-                        .accessibilityHidden(true)
-                }
-                Text(use.app.name)
-            }
-        }
-        .labeledContentStyle(.spread)
-        .lineLimit(1)
     }
 }

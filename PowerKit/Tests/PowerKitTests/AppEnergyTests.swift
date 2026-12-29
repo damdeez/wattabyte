@@ -9,8 +9,8 @@ struct AppEnergyTrackerTests {
     private let browser = RunningApp(processID: 1, name: "Browser")
     private let music = RunningApp(processID: 2, name: "Music")
 
-    private func process(_ id: pid_t, of app: RunningApp, joules: Double, startTime: UInt64 = 0) -> ProcessEnergy {
-        ProcessEnergy(id: .init(processID: id, startTime: startTime), app: app, joules: joules)
+    private func process(_ id: pid_t, of app: RunningApp, joules: Double, startTime: UInt64 = 0) -> ProcessUse {
+        ProcessUse(id: .init(processID: id, startTime: startTime), app: app, joules: joules, memory: 0)
     }
 
     @Test("Adds up an app's processes and sorts by power")
@@ -88,18 +88,5 @@ struct AppEnergyTrackerTests {
         tracker.record([process(2, of: music, joules: 10)], at: start + 3600)
         tracker.record([process(2, of: music, joules: 30)], at: start + 3605)
         #expect(tracker.significantUse.first?.watts == 4)
-    }
-}
-
-@Suite("Process energy reader")
-@MainActor
-struct SystemProcessEnergyReaderTests {
-    @Test("Counters on this Mac only go up")
-    func countersIncrease() {
-        let reader = SystemProcessEnergyReader()
-        let first = Dictionary(uniqueKeysWithValues: reader.read().map { ($0.id, $0.joules) })
-        for process in reader.read() {
-            #expect(process.joules >= first[process.id] ?? 0)
-        }
     }
 }

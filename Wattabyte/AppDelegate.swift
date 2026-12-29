@@ -4,7 +4,7 @@ import PowerKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let monitor = PowerMonitor()
     private let memoryMonitor = MemoryMonitor()
-    private let appEnergyMonitor = AppEnergyMonitor()
+    private let appUseMonitor = AppUseMonitor()
     private let preferences = Preferences()
     private var statusItemController: StatusItemController?
 
@@ -12,11 +12,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItemController = StatusItemController(
             monitor: monitor,
             memoryMonitor: memoryMonitor,
-            appEnergyMonitor: appEnergyMonitor,
+            appUseMonitor: appUseMonitor,
             preferences: preferences
         )
         monitor.start()
         memoryMonitor.start()
-        appEnergyMonitor.start()
+        appUseMonitor.start()
     }
 }

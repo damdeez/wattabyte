@@ -1,16 +1,5 @@
 import Foundation
 
-/// An app that is running, identified by its main process.
-public struct RunningApp: Hashable, Sendable {
-    public let processID: pid_t
-    public let name: String
-
-    public init(processID: pid_t, name: String) {
-        self.processID = processID
-        self.name = name
-    }
-}
-
 /// An app's average power use, including all its helper processes.
 public struct AppEnergyUse: Identifiable, Equatable, Sendable {
     public let app: RunningApp
@@ -24,19 +13,6 @@ public struct AppEnergyUse: Identifiable, Equatable, Sendable {
         self.app = app
         self.watts = watts
     }
-}
-
-/// The energy one process has used since it started.
-public struct ProcessEnergy: Sendable {
-    /// Process IDs get reused, so the start time is needed to tell processes apart.
-    public struct ID: Hashable, Sendable {
-        let processID: pid_t
-        let startTime: UInt64
-    }
-
-    let id: ID
-    let app: RunningApp
-    let joules: Double
 }
 
 /// Turns the energy counters of processes into the average power of apps.
@@ -57,7 +33,7 @@ struct AppEnergyTracker {
     let window: TimeInterval
     private(set) var significantUse: [AppEnergyUse] = []
 
-    private var counters: [ProcessEnergy.ID: Double] = [:]
+    private var counters: [ProcessUse.ID: Double] = [:]
     private var lastReading: Date?
     private var intervals: [Interval] = []
 
@@ -65,7 +41,7 @@ struct AppEnergyTracker {
         self.window = window
     }
 
-    mutating func record(_ processes: [ProcessEnergy], at date: Date) {
+    mutating func record(_ processes: [ProcessUse], at date: Date) {
         defer {
             counters = Dictionary(processes.map { ($0.id, $0.joules) }) { $1 }
             lastReading = date
