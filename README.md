@@ -29,6 +29,49 @@ Needs a MacBook with macOS 27 or later.
 
 There's no update check, because that would mean going online. New versions show up on the releases page.
 
+## For AI agents
+
+The app comes with a command that says whether now is a good time for heavy or long work:
+
+```console
+$ /Applications/Wattabyte.app/Contents/MacOS/Wattabyte check
+Memory pressure is high, so run fewer things at once. Google Chrome uses the most, 25.9 GB.
+```
+
+It looks at memory pressure, CPU load, heat, disk space, the battery, whether the Mac may fall asleep, and whether the screen is locked. When nothing is in the way, it says "All good." It only reports, and never changes anything.
+
+Agents won't know about it by themselves. For Claude Code, add this hook to `~/.claude/settings.json`. It checks before each of your messages and adds about a second. With `--quiet`, Claude only hears about it when something is wrong:
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Applications/Wattabyte.app/Contents/MacOS/Wattabyte check --quiet"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+For other agents, add a line to your `AGENTS.md`:
+
+```markdown
+Before a large build, a full test run or other long work, run `/Applications/Wattabyte.app/Contents/MacOS/Wattabyte check` and follow its advice.
+```
+
+To type just `wattabyte check` in a terminal, link it once:
+
+```sh
+sudo mkdir -p /usr/local/bin
+sudo ln -s /Applications/Wattabyte.app/Contents/MacOS/Wattabyte /usr/local/bin/wattabyte
+```
+
 ## Build it yourself
 
 Needs macOS 27 and Xcode 27.
