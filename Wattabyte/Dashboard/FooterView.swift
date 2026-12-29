@@ -43,7 +43,7 @@ struct FooterView: View {
 
             if loginItemFailed {
                 Text(
-                    "macOS didn't allow this change. You can add Wattz yourself in System Settings > General > Login Items."
+                    "macOS didn't allow this change. You can add Wattabyte yourself in System Settings > General > Login Items."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)

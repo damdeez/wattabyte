@@ -1,21 +1,21 @@
-# Working on Wattz
+# Working on Wattabyte
 
-Wattz is a small menu bar app for macOS 27 that shows how much power a MacBook is getting or using, and how much memory is in use: AppKit and SwiftUI, Swift 6, no dependencies. Keep it small. Ask before adding a dependency, a setting or anything that uses the network.
+Wattabyte is a small menu bar app for macOS 27 that shows how much power a MacBook is getting or using, and how much memory is in use: AppKit and SwiftUI, Swift 6, no dependencies. Keep it small. Ask before adding a dependency, a setting or anything that uses the network.
 
 ## Commands
 
 ```bash
 swift test --package-path PowerKit
-swift format -i -r Wattz PowerKit/Sources PowerKit/Tests PowerKit/Package.swift              # format
-swift format lint --strict -r Wattz PowerKit/Sources PowerKit/Tests PowerKit/Package.swift   # must be clean
+swift format -i -r Wattabyte PowerKit/Sources PowerKit/Tests PowerKit/Package.swift              # format
+swift format lint --strict -r Wattabyte PowerKit/Sources PowerKit/Tests PowerKit/Package.swift   # must be clean
 ```
 
-This makes a copy with its own settings, `build/debug/Build/Products/Debug/Wattz.app`, that can run next to an installed Wattz:
+This makes a copy with its own settings, `build/debug/Build/Products/Debug/Wattabyte.app`, that can run next to an installed Wattabyte:
 
 ```bash
-xcodebuild -project Wattz.xcodeproj -scheme Wattz -configuration Debug \
+xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
     -destination 'platform=macOS,arch=arm64' -derivedDataPath build/debug \
-    PRODUCT_BUNDLE_IDENTIFIER=fun.damir.WattzTest -quiet build
+    PRODUCT_BUNDLE_IDENTIFIER=fun.damir.WattabyteTest -quiet build
 ```
 
 `./Scripts/install.sh` replaces the copy in `/Applications` and restarts it. Don't run it unless asked.
@@ -37,7 +37,7 @@ xcodebuild -project Wattz.xcodeproj -scheme Wattz -configuration Debug \
 | `StatusItemContent.swift` | The menu bar item's icons and text, and how watts are written |
 | `CPowerKit/` | C declarations of undocumented system interfaces |
 
-`Wattz/` is the app.
+`Wattabyte/` is the app.
 
 | File | What it does |
 | --- | --- |
@@ -53,7 +53,7 @@ xcodebuild -project Wattz.xcodeproj -scheme Wattz -configuration Debug \
 
 - **Any reading can be missing.** Most of the data comes from undocumented interfaces that differ between Macs, chargers and macOS versions. Keep those values optional, and hide a value or show "–" instead of guessing.
 - **The SMC is only read, never written.** It also controls fans and charging.
-- **Wattz shouldn't use much power itself.** It reads less often while the dropdown is closed, and drops the dropdown's views because hidden ones keep rendering.
+- **Wattabyte shouldn't use much power itself.** It reads less often while the dropdown is closed, and drops the dropdown's views because hidden ones keep rendering.
 - **What the Mac uses is worked out, not measured**, from the charger and the battery. The system sensor trails the others by a second, so with it the numbers wouldn't add up.
 - **The dropdown copies the system's own.** `NSPopover` always draws an arrow, so it's a plain panel. Its corner radius and its gap below the menu bar were measured from the battery dropdown in macOS 27.
 - **The dropdown opens and closes through `NSStatusItemExpandedInterfaceSession`.** To close it, cancel the session instead of the panel, or the menu bar thinks it's still open.

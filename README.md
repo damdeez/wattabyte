@@ -1,10 +1,10 @@
-# Wattz ⚡️
+# Wattabyte ⚡️
 
 A menu bar app for macOS 27 that shows how much power your MacBook is getting or using, and how much memory is in use.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/menu-bar-dark.png">
-  <img src="Screenshots/menu-bar-light.png" width="712" alt="Wattz in the menu bar: watts from the charger, watts used on battery, and battery level">
+  <img src="Screenshots/menu-bar-light.png" width="712" alt="Wattabyte in the menu bar: watts from the charger, watts used on battery, and battery level">
 </picture>
 
 - **Right-click** the menu bar item to switch between battery level, watts, and a compact view with watts above memory in use.
@@ -12,7 +12,7 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/dropdown-dark.png">
-  <img src="Screenshots/dropdown-light.png" width="712" alt="The Wattz dropdown, shown while charging and on battery">
+  <img src="Screenshots/dropdown-light.png" width="712" alt="The Wattabyte dropdown, shown while charging and on battery">
 </picture>
 
 The images are rendered from sample data.
@@ -30,7 +30,7 @@ The app is signed with an Apple Development certificate, so macOS recognizes it 
 ## Structure
 
 - `PowerKit/`: a Swift package that reads and models power and memory data. No UI. Test it with `swift test`.
-- `Wattz/`: the app. AppKit for the menu bar item, SwiftUI for the dropdown.
+- `Wattabyte/`: the app. AppKit for the menu bar item, SwiftUI for the dropdown.
 
 [AGENTS.md](AGENTS.md) says where things are and what to watch out for. It's written for coding agents, but it works for people too.
 
