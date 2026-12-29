@@ -176,34 +176,78 @@ struct StatusItemContentTests {
         battery: Battery(level: 82, state: .discharging)
     )
 
+    private func content(
+        _ snapshot: PowerSnapshot, memory: MemoryUse? = nil, mode: DisplayMode
+    ) -> StatusItemContent {
+        StatusItemContent(snapshot: snapshot, memory: memory, mode: mode)
+    }
+
+    private func gigabytes(_ count: Double) -> UInt64 {
+        UInt64(count * 1_073_741_824)
+    }
+
     @Test func batteryMode() {
-        let content = StatusItemContent(snapshot: unplugged, mode: .battery)
-        #expect(content.title == 82.formatted(.percent))
-        #expect(content.symbolName == "battery.75percent")
+        let content = content(unplugged, mode: .battery)
+        #expect(content.lines == [.init(symbolName: "battery.75percent", text: 82.formatted(.percent))])
     }
 
     @Test("Power mode fills the bolt when plugged in and outlines it on battery")
     func powerMode() {
-        let charging = StatusItemContent(snapshot: plugged, mode: .power)
-        #expect(charging.title == 27.0.formattedAsWatts())
-        #expect(charging.symbolName == "bolt.fill")
+        let charging = content(plugged, mode: .power)
+        #expect(charging.lines == [.init(symbolName: "bolt.fill", text: 27.0.formattedAsWatts())])
 
-        let draining = StatusItemContent(snapshot: unplugged, mode: .power)
-        #expect(draining.title == "\u{2007}" + 9.0.formattedAsWatts())
-        #expect(draining.symbolName == "bolt")
+        let draining = content(unplugged, mode: .power)
+        #expect(draining.lines == [.init(symbolName: "bolt", text: "\u{2007}" + 9.0.formattedAsWatts())])
+    }
+
+    @Test("Compact mode shows watts above memory")
+    func compactMode() {
+        let memory = MemoryUse(used: gigabytes(18.2), total: gigabytes(48), pressure: .normal)
+        let content = content(plugged, memory: memory, mode: .compact)
+        #expect(
+            content.lines == [
+                .init(symbolName: "bolt.fill", text: 27.0.formattedAsWatts()),
+                .init(symbolName: "memorychip", text: gigabytes(18.2).formattedAsMemory()),
+            ])
+    }
+
+    @Test(
+        "The memory icon is filled only when macOS runs short of memory",
+        arguments: [
+            (nil, "memorychip"),
+            (.normal, "memorychip"),
+            (.high, "memorychip.fill"),
+            (.critical, "memorychip.fill"),
+        ] as [(MemoryUse.Pressure?, String)])
+    func memoryPressure(pressure: MemoryUse.Pressure?, symbolName: String) {
+        let memory = MemoryUse(used: gigabytes(40), total: gigabytes(48), pressure: pressure)
+        #expect(content(plugged, memory: memory, mode: .compact).lines.last?.symbolName == symbolName)
+    }
+
+    @Test func missingMemory() {
+        #expect(content(plugged, mode: .compact).lines.last?.text == "\u{2007}–")
     }
 
     @Test("One and two digits take the same number of characters", arguments: [0.0, 9.2, 9.6, 27.4])
     func reservesTwoDigits(watts: Double) {
         let snapshot = PowerSnapshot(date: .now, source: .battery, systemWatts: watts)
-        let content = StatusItemContent(snapshot: snapshot, mode: .power)
-        #expect(content.title.count == 27.0.formattedAsWatts().count)
+        let content = content(snapshot, mode: .power)
+        #expect(content.lines.first?.text.count == 27.0.formattedAsWatts().count)
         #expect(!content.accessibilityLabel.contains("\u{2007}"))
     }
 
-    @Test func modesAlternate() {
+    @Test("Memory keeps its width too", arguments: [0.0, 9.94, 9.96, 27.4])
+    func reservesTwoDigits(gigabytes count: Double) {
+        let memory = MemoryUse(used: gigabytes(count), total: gigabytes(48))
+        let content = content(plugged, memory: memory, mode: .compact)
+        #expect(content.lines.last?.text.count == gigabytes(27.4).formattedAsMemory().count)
+        #expect(!content.accessibilityLabel.contains("\u{2007}"))
+    }
+
+    @Test func modesTakeTurns() {
         #expect(DisplayMode.battery.next == .power)
-        #expect(DisplayMode.power.next == .battery)
+        #expect(DisplayMode.power.next == .compact)
+        #expect(DisplayMode.compact.next == .battery)
     }
 
     @Test func formatsWatts() {

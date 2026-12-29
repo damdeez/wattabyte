@@ -11,17 +11,20 @@ struct FooterView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            LabeledContent("Menu bar shows") {
+            // The label goes above the choices, because they don't fit next to each other.
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Menu bar shows")
+                    .accessibilityHidden(true)
                 Picker("Menu bar shows", selection: $displayMode) {
                     Text("Battery").tag(DisplayMode.battery)
                     Text("Power").tag(DisplayMode.power)
+                    Text("Power + memory").tag(DisplayMode.compact)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .fixedSize()
-                .help("You can also right-click the menu bar item to switch")
+                .help("You can also right-click the menu bar item to switch.")
             }
-            .labeledContentStyle(.spread)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack {
                 Toggle("Open at login", isOn: $opensAtLogin)
@@ -40,7 +43,7 @@ struct FooterView: View {
 
             if loginItemFailed {
                 Text(
-                    "macOS didn't allow this change. You can add Wattz yourself in System Settings > General > Login Items."
+                    "macOS didn't allow this change. You can add Wattabyte yourself in System Settings > General > Login Items."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)

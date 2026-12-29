@@ -9,6 +9,7 @@ final class StatusItemController: NSObject {
     private static let fontSize: CGFloat = 12
 
     private let monitor: PowerMonitor
+    private let memoryMonitor: MemoryMonitor
     private let appEnergyMonitor: AppEnergyMonitor
     private let preferences: Preferences
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -16,8 +17,14 @@ final class StatusItemController: NSObject {
     private var contentUpdates: Task<Void, Never>?
     private var outsideClickMonitor: Any?
 
-    init(monitor: PowerMonitor, appEnergyMonitor: AppEnergyMonitor, preferences: Preferences) {
+    init(
+        monitor: PowerMonitor,
+        memoryMonitor: MemoryMonitor,
+        appEnergyMonitor: AppEnergyMonitor,
+        preferences: Preferences
+    ) {
         self.monitor = monitor
+        self.memoryMonitor = memoryMonitor
         self.appEnergyMonitor = appEnergyMonitor
         self.preferences = preferences
         super.init()
@@ -34,21 +41,25 @@ final class StatusItemController: NSObject {
         guard let button = statusItem.button else {
             return
         }
-        button.imagePosition = .imageLeading
         button.font = .monospacedDigitSystemFont(ofSize: Self.fontSize, weight: .regular)
-        button.toolTip = String(localized: "Right-click to switch between battery and power")
+        button.toolTip = String(localized: "Right-click to switch between battery, power, and power + memory")
         button.target = self
         button.action = #selector(switchDisplayMode)
         button.sendAction(on: .rightMouseUp)
     }
 
     private func makeDashboard() -> some View {
-        DashboardView(monitor: monitor, appEnergyMonitor: appEnergyMonitor, preferences: preferences)
+        DashboardView(
+            monitor: monitor,
+            memoryMonitor: memoryMonitor,
+            appEnergyMonitor: appEnergyMonitor,
+            preferences: preferences
+        )
     }
 
     private func observeContent() {
-        let contents = Observations { [monitor, preferences] in
-            StatusItemContent(snapshot: monitor.snapshot, mode: preferences.displayMode)
+        let contents = Observations { [monitor, memoryMonitor, preferences] in
+            StatusItemContent(snapshot: monitor.snapshot, memory: memoryMonitor.use, mode: preferences.displayMode)
         }
         contentUpdates = Task { [weak self] in
             var current: StatusItemContent?
@@ -63,9 +74,16 @@ final class StatusItemController: NSObject {
         guard let button = statusItem.button else {
             return
         }
-        // Symbols are template images, so the menu bar tints them for light and dark.
-        button.image = NSImage(systemSymbolName: content.symbolName, accessibilityDescription: nil)
-        button.title = content.title
+        // These are template images, so the menu bar tints them for light and dark.
+        if content.lines.count == 1, let line = content.lines.first {
+            button.image = NSImage(systemSymbolName: line.symbolName, accessibilityDescription: nil)
+            button.title = line.text
+            button.imagePosition = .imageLeading
+        } else {
+            button.image = .stacked(content.lines)
+            button.title = ""
+            button.imagePosition = .imageOnly
+        }
         button.setAccessibilityLabel(content.accessibilityLabel)
     }
 

@@ -27,6 +27,6 @@ enum LoginItem {
 
 extension Logger {
     init(category: String) {
-        self.init(subsystem: Bundle.main.bundleIdentifier ?? "Wattz", category: category)
+        self.init(subsystem: Bundle.main.bundleIdentifier ?? "Wattabyte", category: category)
     }
 }
