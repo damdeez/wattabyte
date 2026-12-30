@@ -99,6 +99,24 @@ struct ParsingTests {
     }
 }
 
+@Suite("Power sources")
+struct PowerSourceTests {
+    /// macOS can't read any power sources from this, so it returns nothing, as it does after an error.
+    private let unreadable = "" as CFString
+
+    @Test func missingPowerSourcesHaveNoBattery() {
+        #expect(SystemPowerReader.internalBattery(in: nil) == nil)
+        #expect(IOPSCopyPowerSourcesList(unreadable) == nil)
+        #expect(SystemPowerReader.internalBattery(in: unreadable) == nil)
+    }
+
+    @Test("When macOS doesn't say what powers the Mac, a connected charger does")
+    func missingPowerSourcesFallBackToTheCharger() {
+        #expect(SystemPowerReader.source(in: nil, hasCharger: true) == .charger)
+        #expect(SystemPowerReader.source(in: nil, hasCharger: false) == .battery)
+    }
+}
+
 @Suite("System power")
 struct SystemPowerTests {
     @Test("On the charger, the Mac uses what the battery doesn't take")
