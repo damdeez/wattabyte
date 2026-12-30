@@ -1,6 +1,6 @@
 # Wattabyte ⚡️
 
-A menu bar app for macOS 27 that shows how much power your MacBook is getting or using, and how much memory is in use.
+A menu bar app for macOS 27 that shows how much power your MacBook is getting or using, how busy its CPU and GPU are, and how much memory is in use.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/menu-bar-dark.png">
@@ -17,7 +17,7 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
 
 The images are rendered from sample data.
 
-It never goes online. Everything it reads stays on your Mac.
+The app never goes online, and doesn't send what it reads anywhere. It isn't sandboxed, because it reads the power sensors directly, but it only reads them and doesn't need admin rights.
 
 ## Download
 
@@ -39,6 +39,8 @@ Memory pressure is high, so run fewer things at once. Google Chrome uses the mos
 ```
 
 It looks at memory pressure, CPU load, heat, disk space, the battery, whether the Mac may fall asleep, and whether the screen is locked. When nothing is in the way, it says "All good." It only reports, and never changes anything.
+
+What it prints becomes part of the agent's conversation, which usually goes to an AI provider. That can include the name of the app using the most memory or CPU.
 
 Agents won't know about it by themselves. For Claude Code, add this hook to `~/.claude/settings.json`. It checks before each of your messages and adds about a second. With `--quiet`, Claude only hears about it when something is wrong:
 
@@ -104,17 +106,6 @@ Memory per app is what Activity Monitor shows in its "Memory" column, with helpe
 CPU use is the share of all cores together, from the kernel's counters. "Busiest app" uses the same scale, while Activity Monitor counts 100% per core. GPU use is what the graphics driver reports, which Apple doesn't document.
 
 Live watts come from the System Management Controller (SMC), because the public data only refreshes about once a minute. Apple doesn't document the SMC interface, so the app can't be sandboxed or sold on the Mac App Store, and it falls back to the slower data when a sensor is missing.
-
-## Releasing
-
-Change the version (`MARKETING_VERSION`, in Debug and Release) in the Xcode project in a pull request. Once it's merged, from an up-to-date `main`:
-
-```sh
-./Scripts/package.sh
-gh release create v1.0 build/Wattabyte.zip --generate-notes
-```
-
-`package.sh` signs the app and has Apple notarize it, which takes an Apple Developer account. The top of the script says what it needs.
 
 ## Contributing
 

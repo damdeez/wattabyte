@@ -5,6 +5,12 @@
 # - a notary login saved with:
 #   xcrun notarytool store-credentials notary --keychain ~/Library/Keychains/login.keychain-db
 #   Without --keychain, macOS hides the login while the screen is locked.
+#
+# To release a version:
+# 1. Change MARKETING_VERSION, in Debug and Release, in the Xcode project in a pull request.
+# 2. Once it's merged, run this script from an up-to-date main.
+# 3. Publish it, with the new version as the tag:
+#    gh release create v1.0 build/Wattabyte.zip --generate-notes
 set -euo pipefail
 
 cd "${0:A:h}/.."
