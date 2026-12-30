@@ -2,7 +2,7 @@ import AppKit
 import PowerKit
 import SwiftUI
 
-/// The app's few settings and the Quit button.
+/// The app's few settings, the Quit button and the update check.
 struct FooterView: View {
     @Binding var displayMode: DisplayMode
 
@@ -50,6 +50,8 @@ struct FooterView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+
+            UpdateRow()
         }
     }
 
