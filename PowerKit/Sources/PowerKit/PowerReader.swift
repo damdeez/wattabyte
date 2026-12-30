@@ -31,11 +31,10 @@ public final class SystemPowerReader: PowerReading {
         let registry = IORegistry.properties(ofClass: "AppleSmartBattery").first ?? [:]
         let telemetry = registry["PowerTelemetryData"] as? PowerProperties ?? [:]
 
-        let powerSources = IOPSCopyPowerSourcesInfo().takeRetainedValue()
-        let providingType = IOPSGetProvidingPowerSourceType(powerSources).takeUnretainedValue() as String
-        let source: PowerSource = providingType == kIOPSACPowerValue ? .charger : .battery
+        // Missing when macOS runs into an error, even though Swift imports it as if it's always there.
+        let powerSources: CFTypeRef? = IOPSCopyPowerSourcesInfo()?.takeRetainedValue()
 
-        var battery = internalBattery(in: powerSources)
+        var battery = Self.internalBattery(in: powerSources)
         battery?.addDetails(from: registry)
         battery?.watts = batteryWatts()
         battery?.temperature = smc?.number(for: Sensor.batteryTemperature)
@@ -43,6 +42,7 @@ public final class SystemPowerReader: PowerReading {
         var charger = (IOPSCopyExternalPowerAdapterDetails()?.takeRetainedValue() as? PowerProperties)
             .map(Charger.init(details:))
         charger?.addDetails(from: PortRegistry.current())
+        let source = Self.source(in: powerSources, hasCharger: charger != nil)
 
         let inputWatts = charger == nil ? nil : watts(from: Sensor.inputPower, or: telemetry["SystemPowerIn"])
         let measuredSystemWatts = watts(from: Sensor.systemPower, or: telemetry["SystemLoad"])
@@ -61,6 +61,14 @@ public final class SystemPowerReader: PowerReading {
             battery: battery,
             charger: charger
         )
+    }
+
+    /// Where the power comes from. When macOS doesn't say, a connected charger decides.
+    nonisolated static func source(in powerSources: CFTypeRef?, hasCharger: Bool) -> PowerSource {
+        guard let powerSources, let type = IOPSGetProvidingPowerSourceType(powerSources)?.takeUnretainedValue() else {
+            return hasCharger ? .charger : .battery
+        }
+        return type as String == kIOPSACPowerValue ? .charger : .battery
     }
 
     /// The power the Mac uses.
@@ -108,8 +116,11 @@ public final class SystemPowerReader: PowerReading {
         return millivolts * milliamps / 1_000_000
     }
 
-    private func internalBattery(in powerSources: CFTypeRef) -> Battery? {
-        let list = IOPSCopyPowerSourcesList(powerSources).takeRetainedValue() as [CFTypeRef]
+    nonisolated static func internalBattery(in powerSources: CFTypeRef?) -> Battery? {
+        guard let powerSources, let sources = IOPSCopyPowerSourcesList(powerSources)?.takeRetainedValue() else {
+            return nil
+        }
+        let list = sources as [CFTypeRef]
         return
             list
             .compactMap { IOPSGetPowerSourceDescription(powerSources, $0)?.takeUnretainedValue() as? PowerProperties }

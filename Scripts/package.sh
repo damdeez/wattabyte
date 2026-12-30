@@ -24,10 +24,12 @@ zip_app() {
 }
 
 # Notarizing needs a timestamp from Apple, and refuses the debugging entitlement Xcode adds to builds.
+# Postprocessing strips the debug symbols, which contain the paths of files on this Mac.
 xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Release \
     -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived_data" \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
     OTHER_CODE_SIGN_FLAGS=--timestamp CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+    DEPLOYMENT_POSTPROCESSING=YES \
     -quiet clean build
 codesign --verify --strict "$app"
 

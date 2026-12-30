@@ -10,12 +10,12 @@ swift format -i -r Wattabyte PowerKit/Sources PowerKit/Tests PowerKit/Package.sw
 swift format lint --strict -r Wattabyte PowerKit/Sources PowerKit/Tests PowerKit/Package.swift   # must be clean
 ```
 
-This makes a copy with its own settings, `build/debug/Build/Products/Debug/Wattabyte.app`, that can run next to an installed Wattabyte:
+This makes a copy with its own settings, `build/debug/Build/Products/Debug/Wattabyte.app`, that can run next to an installed Wattabyte. It's signed for your Mac only, so it needs no Apple account:
 
 ```bash
 xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
     -destination 'platform=macOS,arch=arm64' -derivedDataPath build/debug \
-    PRODUCT_BUNDLE_IDENTIFIER=fun.damir.WattabyteTest -quiet build
+    PRODUCT_BUNDLE_IDENTIFIER=fun.damir.WattabyteTest CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= -quiet build
 ```
 
 `./Scripts/install.sh` replaces the copy in `/Applications` and restarts it. `./Scripts/package.sh` signs a release and sends it to Apple to notarize. Don't run either unless asked.
