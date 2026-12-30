@@ -17,7 +17,7 @@ A menu bar app for macOS 27 that shows how much power your MacBook is getting or
 
 The images are rendered from sample data.
 
-The app never goes online, and doesn't send what it reads anywhere. It isn't sandboxed, because it reads the power sensors directly, but it only reads them and doesn't need admin rights.
+The app only goes online when you click "Check for updates", to ask GitHub for the latest version. It doesn't send what it reads anywhere. It isn't sandboxed, because it reads the power sensors directly, but it only reads them and doesn't need admin rights.
 
 ## Download
 
@@ -27,7 +27,7 @@ Needs a MacBook with macOS 27 or later.
 2. Open the zip and drag Wattabyte to your Applications folder.
 3. Open Wattabyte. It's notarized by Apple, so macOS only asks whether you want to open something from the internet.
 
-There's no update check, because that would mean going online. New versions show up on the releases page.
+To look for a newer version, click "Check for updates" at the bottom of the dropdown. The app never checks by itself.
 
 ## For AI agents
 

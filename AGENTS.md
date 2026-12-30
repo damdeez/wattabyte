@@ -40,6 +40,7 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 | `MemoryMonitor.swift`, `MemoryReader.swift`, `MemoryUse.swift` | Memory in use, pressure and swap |
 | `MachineState.swift`, `MachineStateReader.swift` | What `wattabyte check` warns about, and reading it |
 | `LaunchRequest.swift` | Tells commands apart from launching the app |
+| `Updates.swift` | Looks up the latest release, the only code that goes online |
 | `StatusItemContent.swift` | The menu bar item's icons and text, and how watts are written |
 | `CPowerKit/` | C declarations of undocumented system interfaces |
 
@@ -64,6 +65,7 @@ xcodebuild -project Wattabyte.xcodeproj -scheme Wattabyte -configuration Debug \
 - **What the Mac uses is worked out, not measured**, from the charger and the battery. The system sensor trails the others by a second, so with it the numbers wouldn't add up.
 - **The dropdown copies the system's own.** `NSPopover` always draws an arrow, so it's a plain panel. Its corner radius and its gap below the menu bar were measured from the battery dropdown in macOS 27.
 - **The dropdown opens and closes through `NSStatusItemExpandedInterfaceSession`.** To close it, cancel the session instead of the panel, or the menu bar thinks it's still open.
+- **It only goes online when someone clicks "Check for updates".** The README promises that, so don't check by itself or send anything along.
 - **The app can't be sandboxed**, because the SMC is out of reach from a sandbox.
 - **Keep the signing identity.** macOS uses it to recognize the app after an update, and "Open at login" depends on that. Releases are signed with Developer ID and `install.sh` uses Apple Development, so switching between the two can turn it off.
 - **`wattabyte check` stays quiet unless something is wrong.** Agents read its output on every message, so each warning has to be worth acting on and say what to do. It always exits with 0, because Claude Code ignores what a failing hook prints.

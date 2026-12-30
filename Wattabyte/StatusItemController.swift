@@ -60,6 +60,14 @@ final class StatusItemController: NSObject {
             preferences: preferences,
             maximumHeight: maximumHeight
         )
+        // The dropdown would stay in front of the browser.
+        .environment(
+            \.openURL,
+            OpenURLAction { [weak self] _ in
+                self?.endSession()
+                return .systemAction
+            }
+        )
     }
 
     private func observeContent() {

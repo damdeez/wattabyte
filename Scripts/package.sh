@@ -9,7 +9,7 @@
 # To release a version:
 # 1. Change MARKETING_VERSION, in Debug and Release, in the Xcode project in a pull request.
 # 2. Once it's merged, run this script from an up-to-date main.
-# 3. Publish it, with the new version as the tag:
+# 3. Publish it, with the new version as the tag, because the app's update check reads it:
 #    gh release create v1.0 build/Wattabyte.zip --generate-notes
 set -euo pipefail
 
