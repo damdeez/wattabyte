@@ -11,6 +11,9 @@
 # 2. Once it's merged, run this script from an up-to-date main.
 # 3. Publish it, with the new version as the tag, because the app's update check reads it:
 #    gh release create v1.0 build/Wattabyte.zip --generate-notes
+# 4. Put the new version and the zip's checksum (shasum -a 256 build/Wattabyte.zip) in the Homebrew cask,
+#    or Homebrew keeps installing the old one:
+#    https://github.com/damdeez/homebrew-tap/blob/main/Casks/wattabyte.rb
 set -euo pipefail
 
 cd "${0:A:h}/.."

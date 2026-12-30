@@ -27,7 +27,13 @@ Needs a MacBook with macOS 27 or later.
 2. Open the zip and drag Wattabyte to your Applications folder.
 3. Open Wattabyte. It's notarized by Apple, so macOS only asks whether you want to open something from the internet.
 
-To look for a newer version, click "Check for updates" at the bottom of the dropdown. The app never checks by itself.
+Or with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask damdeez/tap/wattabyte
+```
+
+To look for a newer version, click "Check for updates" at the bottom of the dropdown. The app never checks by itself. If you installed it with Homebrew, update it with `brew upgrade --cask wattabyte`, then open it again.
 
 ## For AI agents
 
@@ -67,7 +73,7 @@ For other agents, add a line to your `AGENTS.md`:
 Before a large build, a full test run or other long work, run `/Applications/Wattabyte.app/Contents/MacOS/Wattabyte check` and follow its advice.
 ```
 
-To type just `wattabyte check` in a terminal, link it once:
+To type just `wattabyte check` in a terminal, link it once. Homebrew already does this for you:
 
 ```sh
 sudo mkdir -p /usr/local/bin
