@@ -1,6 +1,6 @@
 # Wattabyte ⚡️
 
-A menu bar app for macOS 27 that shows how much power your MacBook is getting or using, and how much memory is in use.
+A menu bar app for macOS 27 that shows how much power your MacBook is getting or using, how busy its CPU and GPU are, and how much memory is in use.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Screenshots/menu-bar-dark.png">
