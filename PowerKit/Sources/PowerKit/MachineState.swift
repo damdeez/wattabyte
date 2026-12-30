@@ -43,7 +43,7 @@ extension MachineState {
             case .normal, nil:
                 String?.none
             }
-        let detail = largestApp.map { " \($0.app.name) uses the most, \($0.used.formattedAsMemory())." }
+        let detail = largestApp.map { " \($0.app.shortName) uses the most, \($0.used.formattedAsMemory())." }
         return advice.map { $0 + (detail ?? "") }
     }
 
@@ -51,7 +51,7 @@ extension MachineState {
         guard let cpuLoad, cpuLoad >= Self.highCPULoad else {
             return nil
         }
-        let detail = busiestApp.map { " \($0.app.name) uses the most, \($0.share.formattedAsShare())." }
+        let detail = busiestApp.map { " \($0.app.shortName) uses the most, \($0.share.formattedAsShare())." }
         return "The CPU is \(cpuLoad.formattedAsShare()) busy, so builds and tests will be slow." + (detail ?? "")
     }
 
@@ -92,5 +92,22 @@ extension MachineState {
     private var lockWarning: String? {
         isScreenLocked
             ? "The screen is locked, so anything that needs clicks, screenshots or a keychain prompt won't work." : nil
+    }
+}
+
+extension RunningApp {
+    private static let longestShortName = 40
+
+    /// The name on a single line and cut off when it's long.
+    ///
+    /// Apps choose their own name, and agents act on these warnings. With line breaks or whole sentences
+    /// in it, a name could pass for advice.
+    fileprivate var shortName: String {
+        let line =
+            name
+            .components(separatedBy: .whitespacesAndNewlines.union(.controlCharacters))
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return line.count > Self.longestShortName ? line.prefix(Self.longestShortName - 1) + "…" : line
     }
 }

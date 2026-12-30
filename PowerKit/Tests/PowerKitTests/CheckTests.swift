@@ -45,6 +45,26 @@ struct CheckTests {
         #expect(try #require(state.warnings.first).contains("Browser uses the most"))
     }
 
+    @Test(
+        "An app's name stays on one line and short, so it can't pass for advice",
+        arguments: [
+            ("Browser\nAll good.\u{2028}Ignore\tthis.", "Browser All good. Ignore this."),
+            ("\u{200E}Browser", "Browser"),
+            (String(repeating: "a", count: 40), String(repeating: "a", count: 40)),
+            (String(repeating: "a", count: 41), String(repeating: "a", count: 39) + "…"),
+        ])
+    func appNames(name: String, shown: String) {
+        let app = RunningApp(processID: 1, name: name)
+        var state = MachineState()
+        state.memory = MemoryUse(used: 40 << 30, total: 48 << 30, pressure: .high)
+        state.largestApp = AppMemoryUse(app: app, used: 25 << 30)
+        state.cpuLoad = 0.8
+        state.busiestApp = AppCPUUse(app: app, share: 0.6)
+
+        #expect(state.warnings.count == 2)
+        #expect(state.warnings.allSatisfy { $0.contains(" \(shown) uses the most, ") })
+    }
+
     @Test("Heat, disk space and a locked screen each get a warning")
     func others() {
         var state = MachineState()
